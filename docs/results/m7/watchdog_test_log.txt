@@ -1,0 +1,51 @@
+[    50.046] health up=50s heap=32432 min=32432 net=ONLINE rssi=-47 pub=676 fail=0 | sensor period=100000us jitter_max=9873us err=0 | ev queued=3 sent=3 pending=0 dropped=0 qdrop=0
+[    50.063] health audio ch=0 fault=0 windows=45 sent=41 quiet=4 dropped=0 overruns=0 level=-43dBFS peak=916 isr->task max=20us tx=26ms clipped=0
+[    50.076] health stack HWM (words free): health=228 IDLE=107 ui=410 sensor=259 eventmgr=486 audio=168 net=711 Tmr Svc=214 wifi_xfer=452 audio_tx=239
+[    50.090] health wdog worst check-in gap ms: sensor=109 eventmgr=101 ui=61 net=3695 audio=32
+[    50.121] wdog   wd_test: EventMgr stops checking in on purpose; expect an IWDG reset within ~10 s
+[    53.046] wdog   task 'eventmgr' missed its check-in (2998 ms > 2000 ms): IWDG not refreshed, reset follows
+[     0.001] boot   babymon-rtspark 0.5.0-m7 (Dec 15 2026 16:28:07)
+[     0.007] boot   SYSCLK=168000000 Hz source=HSE 8MHz, FreeRTOS V10.3.1, heap=57344 B in CCM, reset=watchdog (IWDG)
+[     0.018] boot   starting scheduler
+[     0.021] event  #1 boot [info] Device boot 0.5.0-m7, reset cause: watchdog (IWDG) (queued 1)
+[     0.031] sens   i2c probe: AHT@0x38 ACK | AP3216C@0x1E ACK | ICM@0x68 ACK @0x69 -- | ES8388@0x10 ACK @0x11 --
+[     0.035] ui     key idle levels L=1 U=1 R=1 D=1
+[     0.046] wdog   IWDG started (~8.2 s); limits: sensor/eventmgr/ui 2 s, audio 3 s, net 30 s
+[     0.081] aht    status 0x18 (calibrated=1)
+[     0.220] imu    ICM-20608 at 0x68 WHO_AM_I=0xaf (expect 0xAF G / 0xAE D)
+[     0.339] sens   init: aht=1 als=1 imu=1
+[     0.445] aht    sensor type: AHT2x (CRC)
+[     0.489] ui     LCD id=0x81b3 (ST7789V3 = 0x81b3)
+[     0.792] rw007  ready after reset: 670 ms
+[     0.998] wifi   CMD_INIT -> 0
+[     1.002] wifi   SET_MODE(STA) -> 0
+[     1.006] wifi   rw007 sn: rw007c745bb22fc584aa6e44a
+[     1.012] wifi   rw007 fw: RW007_2.1.0-a7a0d089-57
+[     1.017] wifi   mac fc:58:4a:a6:e4:4a
+[     1.021] net    state INIT -> JOINING
+[     1.344] sens   tilt reference set (0.01, 0.01, 0.99)
+[     1.353] event  #2 TEMP_HIGH [warning] Room temperature 30.9 C (limit 28 C) (queued 2)
+[     1.361] event  #3 RH_HIGH [warning] Humidity 78.4 % (limit 70 %) (queued 3)
+[     1.532] codec  ES8388 ADC init ok (input 0x10, PGA 0x88)
+[     1.538] audio  I2S3 full-duplex running (rc=0), fs=8000 Hz
+[     3.348] wifi   scan: Raemon!                  ch= 1 rssi= -49 sec=0x00400004
+[     3.396] wifi   scan: PLDTHOMEDSLXCXT0         ch= 1 rssi= -91 sec=0x00400004
+[     3.404] wifi   scan r=0 done=1 target FOUND
+[     3.409] wifi   JOIN 'Raemon!' accepted=0, waiting for association...
+[     3.522] audio  mic channel auto-select: L rms=16937 R rms=3 -> LEFT
+[     5.734] wifi   event: CONNECT
+[     5.738] wifi   associated with 'Raemon!' in 2322 ms
+[     5.744] net    state JOINING -> DHCP
+[     5.768] net    DHCP ip=192.168.1.14 gw=192.168.1.1
+[     5.773] net    state DHCP -> MQTT
+[     7.354] net    SNTP time set: epoch=1797323375
+[     8.772] mqtt   connected to 192.168.1.6:1884
+[     8.777] net    state MQTT -> ONLINE
+[    10.045] health up=10s heap=32432 min=32432 net=ONLINE rssi=0 pub=20 fail=0 | sensor period=100000us jitter_max=1128us err=0 | ev queued=3 sent=3 pending=0 dropped=0 qdrop=0
+[    10.062] health audio ch=0 fault=0 windows=6 sent=1 quiet=5 dropped=0 overruns=0 level=-8dBFS peak=32767 isr->task max=5us tx=51ms clipped=6765
+[    10.076] health stack HWM (words free): health=236 IDLE=107 ui=410 sensor=267 eventmgr=486 audio=168 net=711 Tmr Svc=216 wifi_xfer=451 audio_tx=256
+[    10.089] health wdog worst check-in gap ms: sensor=101 eventmgr=100 ui=51 net=3729 audio=32
+[    20.045] health up=20s heap=32432 min=32432 net=ONLINE rssi=0 pub=184 fail=0 | sensor period=100000us jitter_max=7189us err=0 | ev queued=3 sent=3 pending=0 dropped=0 qdrop=0
+[    20.061] health audio ch=0 fault=0 windows=16 sent=11 quiet=5 dropped=0 overruns=0 level=-8dBFS peak=32767 isr->task max=21us tx=28ms clipped=16926
+[    20.075] health stack HWM (words free): health=236 IDLE=107 ui=410 sensor=267 eventmgr=486 audio=168 net=711 Tmr Svc=214 wifi_xfer=447 audio_tx=249
+[    20.089] health wdog worst check-in gap ms: sensor=107 eventmgr=101 ui=53 net=3729 audio=32

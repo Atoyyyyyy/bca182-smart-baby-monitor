@@ -14,7 +14,7 @@
 #include "queue.h"
 #include "event_logic.h"
 
-enum { MSG_SAMPLE = 1, MSG_CRY, MSG_REMOTE_ACK, MSG_KEY };
+enum { MSG_SAMPLE = 1, MSG_CRY, MSG_REMOTE_ACK, MSG_KEY, MSG_LOUD, MSG_WD_TEST };
 enum { KEY_NONE = 0, KEY_ACK, KEY_MUTE, KEY_TEST };
 
 typedef struct {
@@ -32,6 +32,7 @@ typedef struct {
         struct { uint8_t state; float prob; uint32_t event_id; } cry;
         struct { uint32_t event_id; } ack;
         uint8_t key;
+        struct { int16_t dbfs; } loud;
     } u;
 } app_msg_t;
 
@@ -53,6 +54,8 @@ typedef struct {
     uint32_t sensor_period_us, sensor_jitter_us_max;
     uint32_t q_drops;
     uint8_t self_test;              /* >0 while a self-test pattern runs */
+    uint32_t loud_tick;             /* last offline loud sound (ML-9), 0 = none */
+    int16_t loud_dbfs;
     int lcd_id;
 } app_state_t;
 

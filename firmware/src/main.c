@@ -12,6 +12,7 @@
 #include "log.h"
 #include "net.h"
 #include "app.h"
+#include "watchdog.h"
 #include "soft_i2c.h"
 
 /* FreeRTOS heap in 64 KB CCM RAM (CPU-only, not DMA-reachable) to keep main SRAM for
@@ -107,8 +108,13 @@ static void HealthTask(void *arg)
     char hw[220];
     app_state_t st;
     TickType_t last = xTaskGetTickCount();
+    uint32_t sec = 0;
+    wd_start();
     for (;;) {
-        vTaskDelayUntil(&last, pdMS_TO_TICKS(HEALTH_PERIOD_MS));
+        vTaskDelayUntil(&last, pdMS_TO_TICKS(1000));   /* 1 s: services the watchdog (FW-12) */
+        wd_service();
+        if (++sec < HEALTH_PERIOD_MS / 1000U) continue;
+        sec = 0;
         const net_status_t *ns = net_get_status();
         app_get(&st);
         LOGI("health", "up=%lus heap=%u min=%u net=%s rssi=%ld pub=%lu fail=%lu | sensor period=%luus jitter_max=%luus err=%lu | ev queued=%lu sent=%lu pending=%lu dropped=%lu qdrop=%lu",
@@ -128,6 +134,10 @@ static void HealthTask(void *arg)
             k += snprintf(hw + k, sizeof hw - (size_t)k, " %s=%u", ts[i].pcTaskName, (unsigned)ts[i].usStackHighWaterMark);
         }
         LOGI("health", "%s", hw);
+        LOGI("health", "wdog worst check-in gap ms: sensor=%lu eventmgr=%lu ui=%lu net=%lu audio=%lu",
+             (unsigned long)wd_worst_gap_ms(WD_SENSOR), (unsigned long)wd_worst_gap_ms(WD_EVENT),
+             (unsigned long)wd_worst_gap_ms(WD_UI), (unsigned long)wd_worst_gap_ms(WD_NET),
+             (unsigned long)wd_worst_gap_ms(WD_AUDIO));
     }
 }
 

@@ -3,7 +3,7 @@
 /* All tunables in one place (FW-7). Thresholds are mirrored in docs/PRD.md section 5. */
 
 #define FW_NAME     "babymon-rtspark"
-#define FW_VERSION  "0.4.0-m5"
+#define FW_VERSION  "0.5.0-m7"
 
 /* Backend broker TCP port on the laptop (host side of docker compose mapping 1884->1883) */
 #define MQTT_BROKER_PORT  1884
@@ -66,6 +66,9 @@
 #define AUDIO_DIGITAL_GAIN  4        /* +12 dB after the PGA (saturating); measured: speaker at 30 cm only reached -45 dBFS */
 #define AUDIO_SEND_RMS      0.003f   /* ~ -50 dBFS after gain (= -62 dBFS at the ADC): quieter windows are not sent */
 #define AUDIO_HOLD_WINDOWS  3        /* keep sending this many windows after a loud one */
+#define AUDIO_LOUD_RMS      0.0316f  /* -30 dBFS: offline "loud sound (unclassified)" indication (ML-9) */
+#define AUDIO_LOUD_REPEAT_MS 15000u /* at most one LOUD_SOUND event per 15 s */
+#define LOUD_DISPLAY_MS     15000u
 
 /* ---- Display ---- */
 #define TZ_OFFSET_S       (8 * 3600)   /* Asia/Manila, UTC+8 */

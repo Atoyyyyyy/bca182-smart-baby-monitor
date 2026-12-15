@@ -12,6 +12,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "app.h"
+#include "watchdog.h"
 #include "app_config.h"
 #include "board_pins.h"
 #include "log.h"
@@ -57,6 +58,7 @@ static void SensorTask(void *arg)
 
     for (;;) {
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(SENSOR_PERIOD_MS));
+        wd_checkin(WD_SENSOR);
         const uint32_t cyc = dwt_cycles();
         const uint32_t period_us = (cyc - last_cyc) / (SystemCoreClock / 1000000U);
         last_cyc = cyc;

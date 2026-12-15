@@ -21,6 +21,7 @@
 #include "soft_i2c.h"
 #include "stm32f4xx_hal.h"
 #include "task.h"
+#include "watchdog.h"
 
 #define FRAMES_PER_HALF  256                         /* 32 ms at 8 kHz */
 #define DMA_HALFWORDS    (FRAMES_PER_HALF * 2 * 2)   /* stereo, two halves */
@@ -40,6 +41,7 @@ static uint32_t s_win_id[2];
 static TaskHandle_t s_audio_task;
 static QueueHandle_t s_txq;
 static volatile uint32_t s_isr_cyc;
+static TickType_t s_loud_last;
 
 audio_stats_t g_audio;
 
@@ -177,11 +179,12 @@ static void AudioTask(void *arg)
     if (es8388_init_adc(AUDIO_ES_INPUT, AUDIO_ES_PGA) != 0) {
         g_audio.fault = 1;
         LOGI("audio", "codec init failed: audio disabled (fault flag set)");
+        wd_release(WD_AUDIO);
         vTaskDelete(NULL);
     }
     const int r = i2s_start();
     LOGI("audio", "I2S3 full-duplex %s (rc=%d), fs=%u Hz", r ? "FAILED" : "running", r, (unsigned)AUDIO_SR);
-    if (r) { g_audio.fault = 1; vTaskDelete(NULL); }
+    if (r) { g_audio.fault = 1; wd_release(WD_AUDIO); vTaskDelete(NULL); }
 
     int ch = AUDIO_MIC_CHANNEL;                              /* 0 = L, 1 = R, 2 = auto */
     double e_ch[2] = { 0, 0 };
@@ -191,7 +194,9 @@ static void AudioTask(void *arg)
     int16_t peak = 0;
     for (;;) {
         uint32_t bits = 0;
-        if (xTaskNotifyWait(0, 0xFFFFFFFFu, &bits, pdMS_TO_TICKS(500)) != pdTRUE) {
+        const BaseType_t got = xTaskNotifyWait(0, 0xFFFFFFFFu, &bits, pdMS_TO_TICKS(500));
+        wd_checkin(WD_AUDIO);
+        if (got != pdTRUE) {
             g_audio.dma_timeouts++;
             continue;
         }
@@ -237,6 +242,13 @@ static void AudioTask(void *arg)
             g_audio.peak = peak;
             g_audio.windows++;
             if (rms >= AUDIO_SEND_RMS) loud_hold = AUDIO_HOLD_WINDOWS;
+            if (rms >= AUDIO_LOUD_RMS && net_get_status()->state != NET_ST_ONLINE &&
+                (xTaskGetTickCount() - s_loud_last) > pdMS_TO_TICKS(AUDIO_LOUD_REPEAT_MS)) {
+                s_loud_last = xTaskGetTickCount();             /* ML-9: offline -> "loud sound", never "cry" */
+                app_msg_t lm = { .type = MSG_LOUD };
+                lm.u.loud.dbfs = (int16_t)g_audio.level_dbfs;
+                app_post(&lm);
+            }
             const bool send = loud_hold > 0 && net_get_status()->state == NET_ST_ONLINE;
             if (loud_hold) loud_hold--;
             if (send) {

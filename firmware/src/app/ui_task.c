@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "app.h"
+#include "watchdog.h"
 #include "app_config.h"
 #include "board_pins.h"
 #include "lcd.h"
@@ -220,7 +221,9 @@ static void draw(const app_state_t *st)
 
     if (st->cry_state == 1)      line(4, 106, 2, C_WHITE, C_RED, "CRYING!  p=%d.%02d", (int)st->cry_prob, (int)(st->cry_prob * 100) % 100);
     else if (st->cry_state == 2) line(4, 106, 2, C_BLACK, C_AMBER, "Cry acknowledged");
-    else                         line(4, 106, 2, C_GREEN, C_BLACK, "Cry: quiet");
+    else if (st->loud_tick && (xTaskGetTickCount() - st->loud_tick) < pdMS_TO_TICKS(LOUD_DISPLAY_MS))
+                                 line(4, 106, 2, C_BLACK, C_AMBER, "LOUD SOUND (offline)");
+    else                         line(4, 106, 2, C_GREEN, C_BLACK, online ? "Cry: quiet" : "Cry: unknown (offline)");
 
     if (online) line(5, 130, 2, C_GREEN, C_BLACK, "WiFi+MQTT OK %lddBm", (long)ns->rssi);
     else        line(5, 130, 2, C_AMBER, C_BLACK, "Net: %s", net_state_name(ns->state));
@@ -266,6 +269,7 @@ static void UiTask(void *arg)
     TickType_t wake = xTaskGetTickCount();
     for (;;) {
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(UI_PERIOD_MS));
+        wd_checkin(WD_UI);
         const uint32_t t = (uint32_t)xTaskGetTickCount() * portTICK_PERIOD_MS;
         keys_poll();
         app_get(&st);

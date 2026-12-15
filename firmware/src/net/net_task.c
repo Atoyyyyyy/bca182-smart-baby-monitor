@@ -24,6 +24,7 @@
 #undef MQTT_PORT
 #include "secrets.h"
 #include "app_config.h"
+#include "watchdog.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -371,6 +372,7 @@ static void net_task(void *arg)
     while (wifi_bringup() != 0) {
         set_state(NET_ST_FAULT);
         LOGI("wifi", "RW007 bring-up failed, retrying in 5 s");
+        wd_checkin(WD_NET);
         vTaskDelay(pdMS_TO_TICKS(5000));
     }
 
@@ -387,6 +389,7 @@ static void net_task(void *arg)
     for (;;) {
         rw007_poll(pdMS_TO_TICKS(5));
         sys_check_timeouts();
+        wd_checkin(WD_NET);
         TickType_t now = xTaskGetTickCount();
 
         if (s_link_lost && s_st.state != NET_ST_JOINING) {

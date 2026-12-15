@@ -11,6 +11,7 @@
 #include <string.h>
 #include <math.h>
 #include "app.h"
+#include "watchdog.h"
 #include "app_config.h"
 #include "log.h"
 #include "net.h"
@@ -110,6 +111,9 @@ static void on_cmd(const char *payload, uint16_t len)
         m.u.cry.prob = js_num(js, "prob", &v) ? v : 0.0f;
         m.u.cry.event_id = js_num(js, "event_id", &v) ? (uint32_t)v : 0;
         app_post(&m);
+    } else if (strstr(js, "\"type\":\"wd_test\"")) {     /* test hook: prove the watchdog (FW-12) */
+        m.type = MSG_WD_TEST;
+        app_post(&m);
     } else if (strstr(js, "\"type\":\"ack\"")) {
         m.type = MSG_REMOTE_ACK;
         m.u.ack.event_id = js_num(js, "event_id", &v) ? (uint32_t)v : 0;
@@ -189,6 +193,22 @@ static void handle(const app_msg_t *m, app_state_t *st)
         if (st->cry_state == 1) st->cry_state = 2;
         app_unlock();
         break;
+    case MSG_LOUD: {
+        char d[80];
+        snprintf(d, sizeof d, "Loud sound (unclassified, server offline), %d dBFS", (int)m->u.loud.dbfs);
+        LOGI("event", "%s", d);
+        emit("LOUD_SOUND", "warning", d, NULL);         /* queued in the offline ring, delivered later */
+        app_lock();
+        st = app_state_unsafe();
+        st->loud_tick = xTaskGetTickCount();
+        if (st->loud_tick == 0) st->loud_tick = 1;
+        st->loud_dbfs = m->u.loud.dbfs;
+        app_unlock();
+        break;
+    }
+    case MSG_WD_TEST:
+        LOGI("wdog", "wd_test: EventMgr stops checking in on purpose; expect an IWDG reset within ~10 s");
+        for (;;) vTaskDelay(pdMS_TO_TICKS(1000));
     case MSG_KEY:
         if (m->u.key == KEY_ACK) {
             uint32_t id;
@@ -264,6 +284,7 @@ static void EventTask(void *arg)
     for (;;) {
         app_msg_t m;
         if (xQueueReceive(g_app_q, &m, pdMS_TO_TICKS(100)) == pdPASS) handle(&m, NULL);
+        wd_checkin(WD_EVENT);
         const uint32_t now = now_ms();
         al_tick(&s_al, now);
         app_lock();
