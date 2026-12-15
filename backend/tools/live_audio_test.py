@@ -34,6 +34,7 @@ p.add_argument("--token", required=True)
 p.add_argument("--out", default=os.path.join(ROOT, "docs", "results", "m5_live_audio.md"))
 p.add_argument("--n-cry", type=int, default=10)
 p.add_argument("--n-neg", type=int, default=10)
+p.add_argument("--n-music", type=int, default=0, help="how many of the negatives are music clips (one per track)")
 p.add_argument("--settle", type=float, default=4.0, help="seconds of silence after each clip")
 p.add_argument("--seed", type=int, default=7)
 p.add_argument("--split", choices=["test", "train"], default="test")
@@ -65,6 +66,8 @@ def path_of(row):
     if row["source"] == "donateacry":
         folder = row["category"].replace("cry_", "")
         return os.path.join(DATA, "donateacry", "repo", "donateacry_corpus_cleaned_and_updated_data", folder, row["clip"])
+    if row["source"] == "music":
+        return os.path.join(DATA, "music", "wav", row["clip"])
     if row["source"] == "fsdd":                      # rebuild the 6-utterance speech sequence
         _, spk, start = row["clip"].split("_")
         rec = os.path.join(DATA, "fsdd", "repo", "recordings")
@@ -91,6 +94,9 @@ hard = ["laughing", "dog", "cat", "adult_speech", "rooster", "door_wood_knock", 
         "coughing", "footsteps", "vacuum_cleaner", "crow", "sneezing", "rain", "hen", "siren", "breathing", "snoring",
         "crying_baby_none", "church_bells", "glass_breaking", "can_opening", "pig", "cow", "sheep", "insects"]
 neg, k = [], 0
+music = [r for r in rows if r["source"] == "music"]
+for trk in rng.sample(sorted({r["category"] for r in music}), min(a.n_music, len({r["category"] for r in music}))):
+    neg.append(rng.choice([r for r in music if r["category"] == trk]))
 while len(neg) < a.n_neg and k < 5:                  # round-robin over the hard categories
     for cat in hard:
         cand = [r for r in neg_pool if r["category"] == cat and r not in neg]

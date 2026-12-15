@@ -124,10 +124,11 @@ static void HealthTask(void *arg)
              (unsigned long)st.sensor_period_us, (unsigned long)st.sensor_jitter_us_max, (unsigned long)st.sensor_err,
              (unsigned long)st.ev_queued, (unsigned long)st.ev_sent, (unsigned long)st.ev_pending,
              (unsigned long)st.ev_dropped, (unsigned long)st.q_drops);
-        LOGI("health", "audio ch=%u fault=%u windows=%lu sent=%lu quiet=%lu dropped=%lu overruns=%lu level=%lddBFS peak=%d isr->task max=%luus tx=%lums clipped=%lu",
+        LOGI("health", "audio ch=%u fault=%u windows=%lu sent=%lu quiet=%lu dropped=%lu overruns=%lu level=%lddBFS peak=%d isr->task max=%luus tx=%lums clipped=%lu floor=%lddBFS gate=%lddBFS",
              g_audio.channel, g_audio.fault, (unsigned long)g_audio.windows, (unsigned long)g_audio.windows_sent,
              (unsigned long)g_audio.windows_quiet, (unsigned long)g_audio.windows_dropped, (unsigned long)g_audio.overruns,
-             (long)g_audio.level_dbfs, (int)g_audio.peak, (unsigned long)g_audio.isr_latency_us_max, (unsigned long)g_audio.last_tx_ms, (unsigned long)g_audio.clipped);
+             (long)g_audio.level_dbfs, (int)g_audio.peak, (unsigned long)g_audio.isr_latency_us_max, (unsigned long)g_audio.last_tx_ms, (unsigned long)g_audio.clipped,
+             (long)g_audio.floor_dbfs, (long)g_audio.gate_dbfs);
         const UBaseType_t n = uxTaskGetSystemState(ts, 16, NULL);
         int k = snprintf(hw, sizeof hw, "stack HWM (words free):");
         for (UBaseType_t i = 0; i < n && k > 0 && k < (int)sizeof hw; i++) {

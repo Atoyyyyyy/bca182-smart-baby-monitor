@@ -16,7 +16,7 @@ Status key: `TODO` · `DOING` · `DONE` · `CUT` · `BLOCKED`
 | M4 | Sensors + local UI + event logic | Firmware | 17:00 – 18:30 | **DONE** 15:23 | Live T/RH/lux/prox/tilt on LCD + alarms + buttons + unit tests |
 | M5 | Audio: ES8388 probe → cry loop | Firmware + Server | 18:30 – 19:30 | **DONE** 16:25 | Cry clip → backend CRY event → device local alarm (board mic **or** laptop-mic node) |
 | M6 | Android app | App | 17:30 – 20:30 (interleaved) | **DONE** 16:25 | Dashboard, notification, history, ack, stale, errors on a real phone |
-| M7 | Integration, resilience, metrics | All | 20:00 – 21:30 | TODO | All tasks running together; Wi-Fi drop/recover works; metrics logged |
+| M7 | Integration, resilience, metrics | All | 20:00 – 21:30 | **DONE** 18:43 | All tasks running together; Wi-Fi drop/recover works; metrics logged |
 | M8 | Test campaign + evidence | All | 21:30 – 22:30 | TODO | Every row of PRD §5.6 has saved evidence |
 | M9 | Docs, demo video, tag, submit | Docs | 22:30 – 23:30 | TODO | README/report/ML doc/results pushed; `v1.0-submission` tagged; video recorded |
 
@@ -147,15 +147,17 @@ The brief requires this before anything else.
 
 ## M7 — Integration, resilience, metrics (H9.5 – H12) · All
 
-- [ ] Final task set running together, with priorities documented (table in the report)
-- [ ] Offline RAM queue (≥32 events) + reconnect with backoff + fault state on LCD/LED/status topic
-- [ ] SNTP → RTC timestamps (or backend time-sync message)
-- [ ] `HealthTask`: heap free/min-ever, stack HWM per task, task periods/jitter (DWT), worst ISR→task latency. IWDG with check-ins
-- [ ] Sensor fault handling (unplug/fail = fault, never "OK")
-- [ ] Backend device-offline alert → app notification
-- [ ] 10-minute soak run: 0 audio overruns, 0 hard faults, stack margins ≥ 20 %
+- [x] Final task set running together, priorities/periods/stacks documented (`docs/results/rtos_metrics.md` §1)
+- [x] Offline RAM queue (32 events) + reconnect with backoff + fault state on LCD/LED/status topic. Broker-outage test: queued LOUD_SOUND delivered with its original timestamp
+- [x] SNTP time on every message (epoch ms); events queued offline keep their capture time
+- [x] `HealthTask`: heap free/min-ever, stack HWM per task, sensor period/jitter (DWT), worst ISR→task latency. **IWDG with per-task check-ins**, proven with a `wd_test` command
+- [x] Sensor fault handling (retry → re-init → fault flag, LCD shows `--` + fault, never "OK") (M4)
+- [x] Backend device-offline alert → app notification (delivered in < 1 s)
+- [x] 10-minute soak: 0 audio overruns, 0 faults/resets, 0 failed publishes, worst stack use 59 % (margin ≥ 41 %)
+- [x] Offline "loud sound (unclassified)" fallback (ML-9): LCD + LOUD_SOUND event, never "cry"
+- [x] Bugs found and fixed: codec not reset by a warm MCU reset; events lost when the device reconnected before the backend; fixed gate streamed all room audio (adaptive gate added)
 
-**Evidence:** soak log + metrics table → `docs/results/rtos_metrics.md`.
+**Evidence:** `docs/results/rtos_metrics.md`, `docs/results/m7/` (soak, watchdog, outage logs).
 **Commit:** `feat: integration, offline queue, reconnect, health metrics, watchdog`
 
 ---
@@ -204,6 +206,11 @@ The brief requires this before anything else.
 
 | When | Decision | Why |
 |---|---|---|
+| 18:40 | Adaptive audio gate: room floor (quietest window of the last 60 s) + 6 dB, clamped to −50…−30 dBFS (fw 0.6.0) | The soak showed the fixed gate streamed every second with the fan on (privacy, C8) and fan-only windows caused false alerts. Now 0/74 fan windows are sent |
+| 18:38 | Ship **v4** (synthetic-music negatives, threshold 0.610) | Real music false alarms 14/31 → 8/31, other negatives 11 → 8/193, fresh 11 → 8/294; cry recall 100 → 98/107; identical on the board recordings (9/10, 0/10) |
+| 18:20 | Music test set from librosa's example recordings (11 tracks, CC BY / CC BY-NC / PD), test-only | Brief C9 names music; none of our datasets had any. Wikimedia API rate-limited us |
+| 18:15 | Backend MQTT persistent session (`clean_session=False`), reconnect ≤ 4 s | Outage test lost 4 queued events: the device reconnected before the backend |
+| 18:11 | ES8388 soft reset at init | IWDG reset left the codec at −8 dBFS noise → false cry alerts |
 | 16:20 | Ship the v3 cry model (in-room calibration) at threshold 0.539: live recall 10/10, 3/10 false alarms on hard look-alikes | A missed cry costs more than a dismissable false alarm. v2 missed 5/10 live cries |
 | 16:05 | Android app sideloaded over the LAN (no data cable, Android 10 has no wireless adb). Token typed by the user, never served over HTTP | Keeps the API token off unauthenticated pages |
 | 15:55 | Audio at 8 kHz, fixed −50 dBFS gate + 3-window hold, +12 dB digital gain; no adaptive noise floor | 8 kHz = the model's band. The room fan keeps any adaptive floor above the gate anyway |
@@ -225,6 +232,7 @@ The brief requires this before anything else.
 
 | Time | Milestone | Note |
 |---|---|---|
+| 18:43 | M7 DONE | IWDG + check-ins, broker outage with offline LOUD_SOUND delivered, 10-min soak clean, v4 model (music), adaptive gate. 3 bugs found by the tests and fixed |
 | 16:25 | M6 DONE | Kotlin/Compose app built with the Gradle CLI and installed on the phone: dashboard, STALE, history/search, ack (also from the notification), settings, foreground WebSocket service |
 | 16:25 | M5 DONE | Onboard ES8388 mic → I2S3 DMA (ISR→task ≤ 431 µs) → MQTT → v3 model. Live held-out test: 10/10 cries, 3/10 false alarms, median 2.7 s |
 | 13:45 | — | Brief analysed. Board detected (ST-LINK V2-1, COM3). PRD + milestones created |

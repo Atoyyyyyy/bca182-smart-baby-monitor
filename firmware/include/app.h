@@ -63,6 +63,7 @@ typedef struct {
     volatile uint32_t windows, windows_sent, windows_quiet, windows_dropped, overruns, dma_timeouts;
     volatile uint32_t isr_latency_us_max, last_tx_ms, clipped;
     volatile float level_dbfs;
+    volatile float floor_dbfs, gate_dbfs;   /* adaptive send gate */
     volatile int16_t peak;
     volatile uint8_t channel, fault;
 } audio_stats_t;

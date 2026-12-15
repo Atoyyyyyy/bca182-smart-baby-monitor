@@ -7,7 +7,8 @@
  *  AudioTask (PRIO_AUDIO): picks the mic channel, builds 1 s windows at 8 kHz (= the model's 0-4 kHz band),
  *  measures DMA-ISR -> task latency (DWT, FW-11), and hands complete windows to AudioTxTask.
  *  AudioTxTask (PRIO_AUDIO_TX): splits a window into 16 MQTT messages on babymon/<dev>/audio
- *  (binary header "BMA1", see backend/api/app/audio.py). Windows below AUDIO_SEND_RMS are not sent
+ *  (binary header "BMA1", see backend/api/app/audio.py). Only windows above the adaptive gate (room noise
+ *  floor + 6 dB, clamped to -50..-30 dBFS) and the next AUDIO_HOLD_WINDOWS-1 windows are sent
  *  (privacy + bandwidth); audio is never stored on the device.
  */
 #include <math.h>
@@ -42,6 +43,8 @@ static TaskHandle_t s_audio_task;
 static QueueHandle_t s_txq;
 static volatile uint32_t s_isr_cyc;
 static TickType_t s_loud_last;
+static float s_lv[AUDIO_FLOOR_WINDOWS];   /* last 60 window levels (dBFS) */
+static uint32_t s_lv_n;
 
 audio_stats_t g_audio;
 
@@ -241,7 +244,18 @@ static void AudioTask(void *arg)
             g_audio.level_dbfs = rms > 1e-6f ? 20.0f * log10f(rms) : -120.0f;
             g_audio.peak = peak;
             g_audio.windows++;
-            if (rms >= AUDIO_SEND_RMS) loud_hold = AUDIO_HOLD_WINDOWS;
+            /* adaptive floor = quietest window of the last minute (a fan or other steady noise is never sent) */
+            s_lv[s_lv_n++ % AUDIO_FLOOR_WINDOWS] = g_audio.level_dbfs;
+            float fl = 0.0f;
+            for (uint32_t k = 0; k < (s_lv_n < AUDIO_FLOOR_WINDOWS ? s_lv_n : AUDIO_FLOOR_WINDOWS); k++)
+                if (k == 0 || s_lv[k] < fl) fl = s_lv[k];
+            float gate = fl + AUDIO_FLOOR_MARGIN_DB;
+            const float gmin = 20.0f * log10f(AUDIO_SEND_RMS);
+            if (gate < gmin) gate = gmin;
+            if (gate > AUDIO_GATE_MAX_DBFS) gate = AUDIO_GATE_MAX_DBFS;
+            g_audio.floor_dbfs = fl;
+            g_audio.gate_dbfs = gate;
+            if (g_audio.level_dbfs >= gate) loud_hold = AUDIO_HOLD_WINDOWS;
             if (rms >= AUDIO_LOUD_RMS && net_get_status()->state != NET_ST_ONLINE &&
                 (xTaskGetTickCount() - s_loud_last) > pdMS_TO_TICKS(AUDIO_LOUD_REPEAT_MS)) {
                 s_loud_last = xTaskGetTickCount();             /* ML-9: offline -> "loud sound", never "cry" */

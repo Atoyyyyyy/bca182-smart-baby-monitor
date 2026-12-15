@@ -56,7 +56,7 @@ from sklearn.preprocessing import StandardScaler
 from app import features as F
 from app.alerts import AlertConfig, AlertEngine
 
-VERSION = "v3"
+VERSION = "v4"
 SEED = 42
 DATA = "/ml/data"
 OUT_MODEL = "/ml/models/cry_model.joblib"
@@ -119,9 +119,12 @@ def device_clips():
         rx, _cap, _wid = (int(v) for v in os.path.basename(f)[:-4].split("_"))
         st = rx - DEV_RX_TO_START_MS
         en = st + 1000
-        tag = next((t for t, (lo, hi) in sess.items() if lo <= st <= hi), None)
-        if tag is None:
+        # Sessions can overlap by a few seconds at their padded edges. Pick the session whose played clip is
+        # nearest (deterministic; iterating a set of tags made ~6 room windows switch split between runs).
+        cand = sorted(t for t, (lo, hi) in sess.items() if lo <= st <= hi)
+        if not cand:
             continue                                   # recorded outside any logged session: not used
+        tag = min(cand, key=lambda t: min(max(s["a"] - en, st - s["b"], 0) for s in segs if s["tag"] == t))
         ss = [s for s in segs if s["tag"] == tag]
         ov, best = max(((min(en, s["b"]) - max(st, s["a"]), s) for s in ss), key=lambda o: o[0])
         if ov >= 600:
@@ -172,7 +175,94 @@ def clip_list():
         clips.append(dict(id=f"synth_{i:02d}", paths=[], label=0, source="synthetic",
                           category=["white_noise", "pink_noise", "brown_noise", "mains_hum"][i % 4],
                           group=f"syn:{i}", split="test" if i >= 48 else "train"))
+    # v4: synthetic melodies (TRAIN ONLY). The real music recordings below are never trained on.
+    for i in range(N_SYNTH_MUSIC):
+        clips.append(dict(id=f"synmus_{i:03d}", paths=[], label=0, source="synthetic_music",
+                          category=f"music_{MUSIC_TIMBRES[i % len(MUSIC_TIMBRES)]}", group=f"synmus:{i}", split="train"))
+    # real music, 5 s excerpts of 11 openly licensed recordings (ml/music_testset.py): TEST ONLY
+    for f in sorted(glob.glob(f"{DATA}/music/wav/music_*.wav")):
+        track = os.path.basename(f)[6:-4].rsplit("_", 1)[0]
+        clips.append(dict(id=os.path.basename(f), paths=[f], label=0, source="music", category=f"music:{track}",
+                          group=f"music:{track}", split="test"))
     return clips
+
+
+N_SYNTH_MUSIC = 300
+MUSIC_TIMBRES = ["brass", "string", "flute", "voice", "organ", "pluck", "chords", "music_box"]
+VOWELS = [(730, 1090), (270, 2290), (300, 870), (530, 1840), (570, 840)]
+
+
+def _note(timbre: str, f0: float, m: int, r) -> np.ndarray:
+    t = np.arange(m) / F.SR
+    vib = 0.0
+    if timbre in ("string", "voice", "flute"):
+        vib = r.uniform(0.002, 0.008) * np.sin(2 * np.pi * r.uniform(4.5, 6.5) * t + r.uniform(0, 6.28))
+    ph = 2 * np.pi * np.cumsum(f0 * (1 + vib)) / F.SR
+    if timbre == "brass":
+        amps = [k ** -0.6 for k in range(1, 13)]
+    elif timbre in ("string", "chords"):
+        amps = [k ** -1.0 for k in range(1, 11)]
+    elif timbre == "flute":
+        amps = [1.0, 0.35, 0.12, 0.05]
+    elif timbre == "voice":
+        f1, f2 = VOWELS[int(r.integers(len(VOWELS)))]
+        amps = [k ** -1.0 * (1 + 3 * np.exp(-((k * f0 - f1) / 150) ** 2) + 2 * np.exp(-((k * f0 - f2) / 200) ** 2))
+                for k in range(1, 16)]
+    elif timbre == "organ":
+        amps = [1.0, 0.5, 0.6, 0.25, 0.4, 0.15, 0.2, 0.1]
+    elif timbre == "music_box":
+        amps = [1.0, 0.05, 0.35, 0.02, 0.15]
+    else:                                                   # pluck
+        amps = [k ** -1.3 for k in range(1, 9)]
+    y = sum(a * np.sin(k * ph) for k, a in enumerate(amps, 1) if k * f0 < 3900)
+    att = int((0.003 if timbre in ("pluck", "music_box") else r.uniform(0.01, 0.06)) * F.SR)
+    rel = int(0.03 * F.SR)
+    env = np.ones(m, np.float32)
+    env[:att] = np.linspace(0, 1, min(att, m))[:len(env[:att])]
+    env[max(0, m - rel):] *= np.linspace(1, 0, len(env[max(0, m - rel):]))
+    if timbre in ("pluck", "music_box"):
+        env *= np.exp(-t / r.uniform(0.15, 0.6))
+    out = np.asarray(y, np.float32) * env
+    if timbre == "flute":
+        out += 0.03 * r.standard_normal(m).astype(np.float32) * env
+    return out
+
+
+def synth_music(kind: str, seed: int, secs: float = 4.0) -> np.ndarray:
+    """A random melody in a major/minor scale (optionally with chords/bass and room reverb). Teaches the model that
+    stable, stepwise musical pitches are not a cry: real music recordings are only used for testing."""
+    r = np.random.default_rng(5000 + seed)
+    timbre = kind.split("_", 1)[1]
+    n = int(secs * F.SR)
+    out = np.zeros(n, np.float32)
+    scale = [0, 2, 4, 5, 7, 9, 11] if r.random() < 0.6 else [0, 2, 3, 5, 7, 8, 10]
+    root = int(r.integers(55, 77))
+    beat = r.uniform(0.12, 0.7)
+    pos, deg = 0, int(r.integers(0, 7))
+    while pos < n:
+        m = max(1, int(beat * float(r.choice([0.5, 1, 1, 1, 2, 3])) * F.SR))
+        deg = int(np.clip(deg + int(r.choice([-3, -2, -1, -1, 0, 1, 1, 2, 3])), -3, 12))
+        f0 = 440.0 * 2 ** ((root + 12 * (deg // 7) + scale[deg % 7] - 69) / 12)
+        if timbre == "chords":
+            seg = sum(_note("string", f0 * 2 ** (iv / 12), m, r) for iv in (0, scale[2], 7)) / 2
+        else:
+            seg = _note(timbre, f0, m, r)
+        out[pos:pos + m] += seg[:n - pos]
+        pos += m
+    if r.random() < 0.5:                                    # bass / accompaniment
+        pos = 0
+        while pos < n:
+            m = int(beat * 2 * F.SR)
+            f0 = 440.0 * 2 ** ((root - 12 - 69 + int(r.choice([0, 7, 5]))) / 12)
+            out[pos:pos + m] += 0.5 * _note("pluck" if r.random() < 0.5 else "organ", f0, m, r)[:n - pos]
+            pos += m
+    if r.random() < 0.7:                                    # simple room reverb
+        L = int(r.uniform(0.05, 0.4) * F.SR)
+        ir = (r.standard_normal(L) * np.exp(-np.arange(L) / (L / 5))).astype(np.float32)
+        wet = np.convolve(out, ir)[:n]
+        out = out + r.uniform(0.1, 0.4) * wet / (np.max(np.abs(wet)) + 1e-9) * np.max(np.abs(out))
+    out /= np.max(np.abs(out)) + 1e-9
+    return (out * float(r.uniform(0.05, 0.5))).astype(np.float32)
 
 
 def synth(kind: str, seed: int, secs: float = 4.0) -> np.ndarray:
@@ -197,6 +287,8 @@ def synth(kind: str, seed: int, secs: float = 4.0) -> np.ndarray:
 def load_clip(c) -> np.ndarray:
     if c["source"] == "synthetic":
         x = synth(c["category"], int(c["id"].split("_")[1]))
+    elif c["source"] == "synthetic_music":
+        x = synth_music(c["category"], int(c["id"].split("_")[1]))
     else:
         parts = []
         for p in c["paths"]:
@@ -397,10 +489,12 @@ def main():
         Xd = np.stack([F.extract(w) for w in dws])
         silent = np.array([F.rms(w) < F.SILENCE_RMS for w in dws])
         yd = np.array([c["label"] for c in dev_test])
-        models = {VERSION: (model, thr)}
-        if os.path.exists("/ml/models/cry_model_v2.joblib"):
-            b = joblib.load("/ml/models/cry_model_v2.joblib")
-            models["v2"] = (b["model"], float(b["threshold"]))
+        models = {}
+        for old in ("v2", "v3"):
+            if os.path.exists(f"/ml/models/cry_model_{old}.joblib"):
+                b = joblib.load(f"/ml/models/cry_model_{old}.joblib")
+                models[old] = (b["model"], float(b["threshold"]))
+        models[VERSION] = (model, thr)
         for name, (mdl, th) in models.items():
             pd_ = mdl.predict_proba(Xd)[:, 1]
             pd_[silent] = 0.0
@@ -466,6 +560,10 @@ def main():
                 "donateacry": ("see repo README", "cry (hungry, tired, discomfort, belly pain, burping)", f"uploader UUID hash, {DONATE_TEST_PCT}% test"),
                 "fsdd": ("CC BY-SA 4.0", "adult speech negatives (6-utterance sequences)", f"speaker `{FSDD_TEST_SPEAKER}` held out"),
                 "synthetic": ("generated", "room tone: white/pink/brown noise, mains hum", "disjoint seeds"),
+                "synthetic_music": ("generated", "v4: random melodies, 8 timbres (brass, string, flute, voice, organ, "
+                                    "pluck, chords, music box), bass, reverb", "train only"),
+                "music": ("CC BY / CC BY-NC / PD (per file)", "11 real music recordings, 5 s excerpts "
+                          "(`ml_eval_music.md`)", "**test only**, never trained on"),
                 "device": ("own recording", "the dataset clips above replayed through the laptop speaker and recorded by the "
                            "board's ES8388 mic (1 s windows), plus room/fan noise",
                            "follows the replayed clip's split; held-out clips -> `test_device`")}
@@ -569,6 +667,51 @@ def main():
         L.append("\nThe calibration data comes from one room, one board and one speaker. It adapts the model to this deployment "
                  "(the electric fan and the mic's response) but does not make it more general. A different room would need its "
                  "own short recording session.\n")
+    music_test = [c for c in test if c["source"] == "music"]
+    if music_test:
+        mres = {}
+        for old in ("v3",):
+            if os.path.exists(f"/ml/models/cry_model_{old}.joblib"):
+                b = joblib.load(f"/ml/models/cry_model_{old}.joblib")
+                rr, _, _ = evaluate_clips(b["model"], float(b["threshold"]), music_test, audio)
+                mres[old] = (sum(r["fired"] for r in rr), sorted({r["category"] for r in rr if r["fired"]}))
+        rr, _, _ = evaluate_clips(model, thr, music_test, audio)
+        mres[VERSION] = (sum(r["fired"] for r in rr), sorted({r["category"] for r in rr if r["fired"]}))
+        metrics["music_test"] = {k: dict(fired=v[0], clips=len(music_test), tracks=v[1]) for k, v in mres.items()}
+        json.dump(metrics, open(f"{RES}/ml_metrics.json", "w"), indent=1)
+        v3m = json.load(open(f"{RES}/ml_metrics_v3.json")) if os.path.exists(f"{RES}/ml_metrics_v3.json") else None
+        L.append("## 5c. v4: music negatives\n")
+        L.append("The brief requires music among the unseen negatives. None of the original datasets has music, so "
+                 f"{len(music_test)} excerpts of 11 openly licensed recordings were added **to the test set only**. "
+                 "v3 raised an alert on many of them, mostly sustained melodic instruments and singing, whose stable "
+                 "harmonic pitch looks like a cry. v4 adds "
+                 f"{N_SYNTH_MUSIC} **synthetic** melodies (8 timbres, scales, bass, reverb) to the training negatives. "
+                 "The real recordings stay unseen, so the music result below measures generalisation from synthetic to "
+                 "real music.\n")
+        L.append("| | " + " | ".join(mres) + " |\n|---|" + "---:|" * len(mres))
+        L.append("| real music clips that raised an alert | " + " | ".join(f"{v[0]}/{len(music_test)}" for v in mres.values()) + " |")
+        L.append("| tracks with at least one alert | " + " | ".join(", ".join(t.split(":")[1] for t in v[1]) or "none" for v in mres.values()) + " |")
+        nm = [c for c in test if c["source"] != "music"]          # the identical v3 test set (no music)
+        cmp_ = {}
+        for tag, mpath in (("v3", "/ml/models/cry_model_v3.joblib"), (VERSION, None)):
+            if mpath and not os.path.exists(mpath):
+                continue
+            b = joblib.load(mpath) if mpath else {"model": model, "threshold": thr}
+            rr, yw_, pw_ = evaluate_clips(b["model"], float(b["threshold"]), nm, audio)
+            fr, _, _ = evaluate_clips(b["model"], float(b["threshold"]), fresh, audio)
+            cr, ng = [r for r in rr if r["label"] == 1], [r for r in rr if r["label"] == 0]
+            cmp_[tag] = dict(thr=round(float(b["threshold"]), 3),
+                             win_f1=prf(yw_, (pw_ >= float(b["threshold"])).astype(int))["f1"],
+                             recall=f"{sum(r['fired'] for r in cr)}/{len(cr)}", fp=f"{sum(r['fired'] for r in ng)}/{len(ng)}",
+                             fresh=f"{sum(r['fired'] for r in fr)}/{len(fr)}")
+        metrics["v3_vs_v4_same_test"] = cmp_
+        json.dump(metrics, open(f"{RES}/ml_metrics.json", "w"), indent=1)
+        L.append("\nSame offline test set as v3 (section 4 without the music clips), both models evaluated in this run:\n")
+        L.append("| Metric | " + " | ".join(cmp_) + " |\n|---|" + "---:|" * len(cmp_))
+        for lab, k in (("threshold", "thr"), ("window F1", "win_f1"), ("cry clips alerted (episode recall)", "recall"),
+                       ("non-cry clips alerted (false alarms)", "fp"), ("fresh-negative false alarms", "fresh")):
+            L.append(f"| {lab} | " + " | ".join(str(v[k]) for v in cmp_.values()) + " |")
+        L.append("")
     L.append("## 6. Limitations\n")
     L.append("- The training cries are public recordings (phone and freesound). The live microphone, the room acoustics "
              "and the distance to the baby differ from them. Real-room behaviour is reported separately (section 7).\n"
@@ -576,6 +719,8 @@ def main():
              "not diverse. ESC-50 clips come from freesound uploads of varying quality.\n"
              "- Animal vocalisations, laughing and some speech remain the main false-alarm risk (section 4.3). The 2-of-3 rule and the "
              "per-episode cooldown limit how often a parent gets a repeat alert.\n"
+             "- Music: sustained melodic instruments and singing are the hardest negatives (section 5c). Synthetic "
+             "training melodies reduce but do not remove this, and only 11 real recordings were available for testing.\n"
              "- Band-limiting to 4 kHz removes upper harmonics. This keeps the data sources consistent but may reduce accuracy.\n"
              "- This is an educational prototype. It is **not** a medical or safety device.\n")
     L.append("## 7. Live / hardware evaluation\n\nSee `docs/results/m5_live_audio.md` for the live microphone tests in the real room.\n")

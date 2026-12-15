@@ -41,4 +41,13 @@ if [ ! -d "$D/fsdd/repo" ]; then
   git -C "$D/fsdd/repo" sparse-checkout set recordings
 fi
 echo "FSDD: $(ls "$D/fsdd/repo/recordings" | wc -l) wav files"
+
+# --- Music (test-only negatives): 11 openly licensed recordings from the librosa example data (licence per .txt)
+mkdir -p "$D/music/raw"
+for kv in "vibeace|Kevin_MacLeod_-_Vibe_Ace.hq" "choice|admiralbob77_-_Choice_-_Drum-bass.hq"   "nutcracker|Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of_the_Sugar_Plum_Fairy.hq"   "brahms|Hungarian_Dance_number_5_-_Allegro_in_F_sharp_minor_%28string_orchestra%29.hq"   "trumpet|sorohanro_-_solo-trumpet-06.hq" "fishin|Karissa_Hobbs_-_Lets_Go_Fishin.hq"   "sweetwaltz|147793__setuniman__sweet-waltz-0i-22mi.hq"   "pistachio|442789__lena-orsa__happy-music-pistachio-ice-cream-ragtime.hq" "drese|drese-midi.hq"   "drese2|drese-tempo.hq" "snare|snare-accelerate"; do
+  k=${kv%%|*}; stem=${kv#*|}; base=https://raw.githubusercontent.com/librosa/data/main/audio
+  [ -s "$D/music/raw/$k.ogg" ] || curl -sfL --retry 3 -o "$D/music/raw/$k.ogg" "$base/$stem.ogg"
+  [ -s "$D/music/raw/$k.txt" ] || curl -sfL --retry 3 -o "$D/music/raw/$k.txt" "$base/${stem%.hq}.txt"
+done
+echo "music: $(ls "$D/music/raw/"*.ogg | wc -l) tracks (excerpts: python ml/music_testset.py in the trainer)"
 echo "fetch done"
