@@ -31,3 +31,16 @@ services:
       - ./api/app:/srv/app
       - ./api/tests:/srv/tests
       - ./tools:/srv/tools
+
+  # One-shot ML jobs in the SAME image/library versions as the inference service:
+  #   docker compose --profile ml run --rm trainer python /ml/train.py
+  trainer:
+    build: ./api
+    profiles: ["ml"]
+    working_dir: /ml
+    volumes:
+      - ../ml:/ml
+      - ./api/app:/srv/app
+      - ../docs/results:/results
+    environment:
+      PYTHONPATH: /srv

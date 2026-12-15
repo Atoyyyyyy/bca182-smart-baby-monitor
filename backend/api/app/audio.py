@@ -102,6 +102,8 @@ class CryClassifier:
 
     def predict(self, x: np.ndarray, sr: int) -> float:
         x = features.to_16k_mono(x, sr)
+        if features.rms(x) < features.SILENCE_RMS:      # silence gate (no loudness feature)
+            return 0.0
         if len(x) < features.WIN_SAMPLES:
             x = np.pad(x, (0, features.WIN_SAMPLES - len(x)))
         f = features.extract(x[: features.WIN_SAMPLES])[None, :]

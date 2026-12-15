@@ -60,11 +60,17 @@ class DB:
 
     # ---- readings
     def add_reading(self, device: str, ts_ms: int, d: Dict[str, Any]) -> Dict[str, Any]:
+        def g(*keys):  # PRD field names first, short legacy names as fallback
+            for k in keys:
+                if d.get(k) is not None:
+                    return d[k]
+            return None
+
         row = dict(
             device=device, ts_ms=ts_ms, rx_ms=now_ms(),
-            t_c=d.get("t"), rh=d.get("rh"), lux=d.get("lux"), prox=d.get("prox"),
-            ax=d.get("ax"), ay=d.get("ay"), az=d.get("az"), tilt=d.get("tilt"),
-            moved=d.get("moved"), rssi=d.get("rssi"), heap=d.get("heap"), uptime_s=d.get("up"),
+            t_c=g("t_c", "t"), rh=g("rh"), lux=g("lux"), prox=g("prox"),
+            ax=g("ax"), ay=g("ay"), az=g("az"), tilt=g("tilt_deg", "tilt"),
+            moved=g("moved"), rssi=g("rssi"), heap=g("heap_free", "heap"), uptime_s=g("uptime_s", "up"),
             raw=json.dumps(d),
         )
         cols = ",".join(row)

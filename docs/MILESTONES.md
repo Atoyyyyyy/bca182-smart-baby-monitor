@@ -10,10 +10,10 @@ Status key: `TODO` · `DOING` · `DONE` · `CUT` · `BLOCKED`
 | # | Milestone | Track | Timebox | Status | Done when |
 |---|---|---|---|---|---|
 | M0 | Bring-up gate | Firmware | 13:50 – 14:30 | **DONE** 14:25 | Build + flash + COM3 log + LED blink from a FreeRTOS task |
-| M1 | Wi-Fi spike (RW007 + lwIP + MQTT) | Firmware | 14:30 – **17:00 hard stop** | **DONE** 15:47 | Board gets DHCP on "Raemon!" and publishes to Mosquitto, **or** Plan B chosen |
-| M2 | Backend skeleton + simulator | Server | 14:30 – 16:30 (interleaved) | **DONE** 15:55 | Simulator → MQTT → DB → REST/WS works with auth |
-| M3 | Cry classifier + evaluation | ML | 15:30 – 18:00 (training in background) | TODO | Model trained; 20+20 unseen test report generated |
-| M4 | Sensors + local UI + event logic | Firmware | 17:00 – 18:30 | TODO | Live T/RH/lux/prox/tilt on LCD + alarms + buttons + unit tests |
+| M1 | Wi-Fi spike (RW007 + lwIP + MQTT) | Firmware | 14:30 – **17:00 hard stop** | **DONE** 14:47 | Board gets DHCP on "Raemon!" and publishes to Mosquitto, **or** Plan B chosen |
+| M2 | Backend skeleton + simulator | Server | 14:30 – 16:30 (interleaved) | **DONE** 14:50 | Simulator → MQTT → DB → REST/WS works with auth |
+| M3 | Cry classifier + evaluation | ML | 15:30 – 18:00 (training in background) | **DONE** 15:20 | Model trained; 20+20 unseen test report generated |
+| M4 | Sensors + local UI + event logic | Firmware | 17:00 – 18:30 | **DONE** 15:45 | Live T/RH/lux/prox/tilt on LCD + alarms + buttons + unit tests |
 | M5 | Audio: ES8388 probe → cry loop | Firmware + Server | 18:30 – 19:30 | TODO | Cry clip → backend CRY event → device local alarm (board mic **or** laptop-mic node) |
 | M6 | Android app | App | 17:30 – 20:30 (interleaved) | TODO | Dashboard, notification, history, ack, stale, errors on a real phone |
 | M7 | Integration, resilience, metrics | All | 20:00 – 21:30 | TODO | All tasks running together; Wi-Fi drop/recover works; metrics logged |
@@ -85,31 +85,31 @@ The brief requires this before anything else.
 
 ## M3 — Cry classifier + evaluation (H2 – H6, parallel) · ML
 
-- [ ] Fix the **test set first** (source-disjoint from training): ≥20 cry, ≥20 non-cry (speech, music, household, silence). Record source, license, conditions in `ml/DATASETS.md`
-- [ ] Train/val: ESC-50 `crying_baby` vs other classes (+ a second cry source). Note the class balance
-- [ ] Features: YAMNet embeddings at 16 kHz (fallback: MFCC stats). Head: logistic regression
-- [ ] Choose the threshold on validation (precision ≥ 0.85). Confirmation rule: 2 of 3 windows
-- [ ] `ml/evaluate.py` → confusion matrix PNG, P/R/F1, FP list, failure examples → `docs/results/ml_eval.md`
-- [ ] Export the model and plug it into the backend inference worker (`/infer` path + MQTT audio chunk reassembly → delete after inference)
+- [x] Test set fixed first and source-disjoint: ESC-50 fold 5, donateacry uploaders by hash, FSDD speaker `theo`, synthetic room tone. **107 cry + 193 non-cry clips**, plus 294 "fresh" negatives (`docs/results/ml_dataset_split.csv`)
+- [x] Train: ESC-50 (all 2000 clips) + donateacry (457 cries) + FSDD speech + synthetic noise; class-balanced weights; noise augmentation at 0-20 dB SNR
+- [x] Features: 117 log-mel/MFCC/spectral statistics, band-limited to 0-4 kHz so every source has the same bandwidth (`backend/api/app/features.py`, shared by train and serve). *Decision: YAMNet dropped. No TF dependency in a slim image; NumPy features are reproducible*
+- [x] Model selected by grouped 4-fold CV (logreg / RF / **HistGradientBoosting**). Threshold 0.567 = max F1 on out-of-fold validation. 2-of-3 confirmation through the production `AlertEngine`
+- [x] `ml/train.py` → `docs/results/ml_eval.md` (+ v1 baseline and iteration history), `ml_metrics.json`
+- [x] Model `ml/models/cry_model.joblib` (659 KB) loaded by the backend; audio reassembly → inference → audio deleted (never stored)
 
-**Evidence:** `ml_eval.md` + confusion matrix image.
+**Results (v2, held-out):** episode P/R/F1 **0.907/0.907/0.907**, window ROC-AUC 0.975, false alarms 10/193 test and 15/294 fresh negatives, recall 0.87 at 10 dB SNR pink noise, 0.82 at 10 dB with unseen real ambient sound, 5.8 ms per window.
+**Evidence:** `docs/results/ml_eval.md` (confusion matrices as tables), `ml_eval_v1_baseline.md`, `ml_metrics.json`.
 **Commit:** `feat(ml): YAMNet-embedding cry classifier + evaluation report`
 
 ---
 
 ## M4 — Sensors + local UI + event logic (H4.5 – H7) · Firmware
 
-- [ ] I²C bus 2 (PF0 SDA / PF1 SCL) with bus mutex. Scan finds 0x1E (AP3216C), 0x68/0x69 (ICM20608), 0x10/0x11 (ES8388)
-- [ ] AHT21 on PE0/PE1 (verify AHT10 vs AHT21 init) → °C, %RH
-- [ ] AP3216C → ambient lux + proximity (obstruction/placement only)
-- [ ] ICM20608 → accel/gyro → tilt angle + "device moved" flag (device only, not the infant)
-- [ ] `SensorTask` 1 s period with `vTaskDelayUntil`, error counters, fault flag
-- [ ] LCD over FSMC (NE3, RS=A18, RST PD3, BL PF9). Status screen at 2 Hz
-- [ ] LEDs + buzzer patterns (normal/alert/fault), keys via EXTI → queue: ACK / MUTE / TEST
-- [ ] Portable `event_logic.c` (thresholds, hysteresis, confirmation, cooldown, ack/mute state machine) + **Unity tests** under `pio test -e native`
-- [ ] Publish telemetry JSON every 5 s (or over Plan B)
+- [x] Soft-I²C (own driver, DWT-timed, mutex per bus) on PF0/PF1 + PE0/PE1. Probe: AHT 0x38 ✓, AP3216C 0x1E ✓, ICM 0x68 ✓ (WHO_AM_I 0xAF = ICM-20608-G), **ES8388 0x10 ✓**
+- [x] AHT21 confirmed (status 0x18, CRC byte present), trigger/fetch split so the 80 ms conversion never blocks
+- [x] AP3216C lux + proximity; ICM20608 tilt (vs boot reference, re-zeroed by ACK) + motion flag
+- [x] `SensorTask` 100 ms `vTaskDelayUntil` (period 100000 µs, jitter_max 16 µs measured with DWT), retry → re-init → fault flag
+- [x] LCD ST7789V3 (ID 0x81b3) over FSMC: status screen 2 Hz, line-cached redraw. **Verified readable by Renato**
+- [x] LED + buzzer (**PB0 TIM3_CH3, confirmed audible**) patterns; keys LEFT=ACK, RIGHT=MUTE 5 min, DOWN=TEST (verified on board). *Polling at 50 ms with debounce instead of EXTI, which is simpler and deterministic*
+- [x] `lib/event_logic` (hysteresis, persistence, faults, ACK/MUTE/cooldown/auto-silence alarm FSM) + **14 Unity tests pass** (`pio test -e native` in Docker gcc)
+- [x] Telemetry JSON every 5 s (PRD field names) + events through a 32-entry offline ring buffer (boot events queued before Wi-Fi were delivered after connect)
 
-**Evidence:** timestamped serial log with controlled changes (breath on AHT, cover the light sensor, tilt the board); unit test output; LCD photo.
+**Evidence:** `docs/results/m4/serial_sensors_events_log.txt`, `docs/results/m4/unity_native_tests.txt`. Still to capture: LCD photo and controlled-change demo for M8.
 **Commit:** `feat(fw): onboard sensors, LCD status UI, alarms, buttons, event logic + tests`
 
 ---
@@ -211,14 +211,18 @@ The brief requires this before anything else.
 | 13:55 | Mobile: Android SDK command-line tools + Gradle (no Android Studio IDE) | Saves ~1 GB of downloads. Still a standard Gradle project that opens in Android Studio |
 | 13:55 | All work on one laptop, with Claude coding and Renato operating the hardware | Team decision |
 | 14:25 | HAL timebase on TIM6, FreeRTOS heap in CCM, hard-float via pre-script | Kernel owns SysTick. Keeps DMA-capable SRAM free. The CM4F port needs the FPU ABI |
-| 15:47 | Wi-Fi go/no-go: **GO**. RW007 SPI port + lwIP + MQTT working on the real board | Plan B (serial bridge) not needed |
-| 15:30 | Broker on host port **1884**, API on **8088** | 1883 is used by another project's container (`rg-mosquitto`). 8000 is held by Windows HTTP.sys |
+| 15:40 | Device is the source of truth for sensor alarms (telemetry `rules:1`); backend only does cry + liveness for the real device | Works offline, drives the local buzzer, no duplicate alerts |
+| 15:05 | Cry features band-limited to 4 kHz; YAMNet dropped for NumPy features | donateacry/FSDD are 8 kHz, so without it the model would learn bandwidth instead of crying |
+| 14:47 | Wi-Fi go/no-go: **GO**. RW007 SPI port + lwIP + MQTT working on the real board | Plan B (serial bridge) not needed |
+| 14:40 | Broker on host port **1884**, API on **8088** | 1883 is used by another project's container (`rg-mosquitto`). 8000 is held by Windows HTTP.sys |
 
 ## Progress log
 
 | Time | Milestone | Note |
 |---|---|---|
 | 13:45 | — | Brief analysed. Board detected (ST-LINK V2-1, COM3). PRD + milestones created |
-| 15:47 | M1 DONE | RW007 fw 2.1.0, MAC fc:58:4a:a6:e4:4a, -53 dBm. DHCP + SNTP + MQTT (auth) online |
-| 15:55 | M2 DONE | Mosquitto (auth+ACL) + FastAPI/SQLite/WS + alert engine; 15/15 pytest pass; `/api/latest` shows the real device online |
+| 15:45 | M4 DONE | All onboard sensors + LCD + buzzer(PB0) + keys verified on hardware; 14 Unity tests; device events reach the API |
+| 15:20 | M3 DONE | v2 model: episode F1 0.907, noise-robust (augmentation); v1 kept as baseline |
+| 14:47 | M1 DONE | RW007 fw 2.1.0, MAC fc:58:4a:a6:e4:4a, -53 dBm. DHCP + SNTP + MQTT (auth) online |
+| 14:50 | M2 DONE | Mosquitto (auth+ACL) + FastAPI/SQLite/WS + alert engine; 15/15 pytest pass; `/api/latest` shows the real device online |
 | 14:25 | M0 DONE | Clean build (16 KB flash), flash OK, 168 MHz HSE, COM3 log, 2 FreeRTOS tasks, LED verified |

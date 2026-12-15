@@ -1,0 +1,24 @@
+[     0.793] rw007  ready after reset: 670 ms
+[     1.000] wifi   CMD_INIT -> 0
+[     1.003] wifi   SET_MODE(STA) -> 0
+[     1.007] wifi   rw007 sn: rw007c745bb22fc584aa6e44a
+[     1.013] wifi   rw007 fw: RW007_2.1.0-a7a0d089-57
+[     1.018] wifi   mac fc:58:4a:a6:e4:4a
+[     1.022] net    state INIT -> JOINING
+[     1.345] sens   tilt reference set (0.03, 0.02, 0.99)
+[     1.354] event  #2 TEMP_HIGH [warning] Room temperature 29.4 C (limit 28 C) (queued 2)
+[     1.362] event  #3 RH_HIGH [warning] Humidity 84.6 % (limit 70 %) (queued 3)
+[     3.398] wifi   scan r=0 done=1 target FOUND
+[     3.403] wifi   JOIN 'Raemon!' accepted=0, waiting for association...
+[     5.730] wifi   event: CONNECT
+[     5.733] wifi   associated with 'Raemon!' in 2324 ms
+[     5.740] net    state JOINING -> DHCP
+[     5.764] net    DHCP ip=192.168.1.14 gw=192.168.1.1
+[     5.769] net    state DHCP -> MQTT
+[     7.350] net    SNTP time set: epoch=1797319153
+[     7.856] mqtt   connected to 192.168.1.6:1884
+[     7.861] net    state MQTT -> ONLINE
+[    10.046] health up=10s heap=35808 min=35808 net=ONLINE rssi=0 pub=4 fail=0 | sensor period=100015us jitter_max=514us err=0 | ev queued=3 sent=3 pending=0 dropped=0 qdrop=0
+[    10.062] health stack HWM (words free): health=238 IDLE=107 ui=412 sensor=267 eventmgr=524 net=718 wifi_xfer=453 Tmr Svc=216
+[    20.046] health up=20s heap=35808 min=35808 net=ONLINE rssi=0 pub=8 fail=0 | sensor period=100000us jitter_max=514us err=0 | ev queued=3 sent=3 pending=0 dropped=0 qdrop=0
+[    20.062] health stack HWM (words free): health=238 IDLE=107 ui=412 sensor=267 eventmgr=524 net=718 wifi_xfer=453 Tmr Svc=216

@@ -15,7 +15,6 @@ app/local.properties
 # Data / generated
 ml/data/
 ml/.venv/
-ml/models/*.joblib
 backend/data/
 **/__pycache__/
 *.pyc

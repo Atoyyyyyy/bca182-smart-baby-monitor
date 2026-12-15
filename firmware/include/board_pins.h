@@ -88,6 +88,11 @@
 #define MATRIX_EN_PORT          GPIOF
 #define MATRIX_EN_PIN           GPIO_PIN_2
 
-/* ---- Buzzer: VERIFY from schematic (not listed in RT-Thread BSP) ---- */
+/* ---- Buzzer: PB0 (TIM3_CH3, AF2), driven high = sound. VERIFY: boot chirp must be audible ---- */
+#define BUZZER_PORT             GPIOB
+#define BUZZER_PIN              GPIO_PIN_0
+#define BUZZER_AF               GPIO_AF2_TIM3
+#define BUZZER_TIM              TIM3
+#define BUZZER_IDLE             GPIO_PIN_RESET
 
 #endif /* BOARD_PINS_H */

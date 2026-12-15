@@ -140,7 +140,13 @@ class Service:
     def _on_telemetry(self, device: str, d: Dict[str, Any]) -> None:
         row = self.db.add_reading(device, self._ts(d), d)
         self.hub.publish({"type": "reading", "reading": row})
-        for a in self.engine.on_telemetry(d.get("t"), d.get("rh"), time.time()):
+        if d.get("rules") == 1:
+            # The real device evaluates env/safety rules itself (works offline, drives the local alarm)
+            # and reports them as events, so the backend only tracks liveness here (no duplicate alerts).
+            for a in self.engine.mark_seen(time.time()):
+                self._emit(a)
+            return
+        for a in self.engine.on_telemetry(d.get("t_c", d.get("t")), d.get("rh"), time.time()):
             self._emit(a)
 
     def _on_device_event(self, device: str, d: Dict[str, Any]) -> None:
@@ -154,6 +160,10 @@ class Service:
                 self.ack(int(target), by="device-button", notify_device=False)
             return
         sev = d.get("severity") or ("alert" if etype in ("FAULT", "LOUD_SOUND") else "warning")
+        if d.get("active") == 0:            # device reports a condition returning to normal
+            etype, sev = "CLEARED", "info"
+        if sev not in ("alert", "warning", "info"):
+            sev = "alert"
         ev = self.db.add_event(device, self._ts(d), etype, sev, d.get("detail", ""), None, "device")
         self.hub.publish({"type": "event", "event": ev})
 

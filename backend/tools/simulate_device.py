@@ -37,12 +37,12 @@ up = 0
 while time.time() - t0 < a.minutes * 60:
     k = (time.time() - t0) / 60
     temp = 26.0 + (3.5 * min(k, 1.0) if a.hot else 0.6 * math.sin(k)) + random.uniform(-0.1, 0.1)
-    d = {"ts": int(time.time() * 1000), "up": up, "t": round(temp, 2), "rh": round(55 + 3 * math.sin(k / 2), 1),
+    d = {"ts": int(time.time() * 1000), "uptime_s": up, "t_c": round(temp, 2), "rh": round(55 + 3 * math.sin(k / 2), 1),
          "lux": random.randint(80, 120), "prox": random.randint(0, 15), "ax": 0.01, "ay": -0.02, "az": 0.99,
-         "tilt": 1.2, "moved": 0, "rssi": random.randint(-60, -50), "heap": 40000, "sim": True}
+         "tilt_deg": 1.2, "moved": 0, "rssi": random.randint(-60, -50), "heap_free": 40000, "sim": True}
     c.publish(f"babymon/{dev}/telemetry", json.dumps(d))
     c.publish(f"babymon/{dev}/heartbeat", json.dumps({"uptime_s": up, "heap_free": 40000, "rssi": d["rssi"], "sim": True}))
-    print("telemetry", d["t"], d["rh"])
+    print("telemetry", d["t_c"], d["rh"])
     time.sleep(5)
     up += 5
 c.publish(f"babymon/{dev}/status", "offline", qos=1, retain=True)
