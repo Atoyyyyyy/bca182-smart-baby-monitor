@@ -1,0 +1,37 @@
+# PlatformIO
+firmware/.pio/
+firmware/.vscode/
+firmware/logs/
+**/.pio/
+
+# Secrets (commit only the *.example templates)
+firmware/include/secrets.h
+backend/.env
+backend/mosquitto/config/passwd
+**/*.pem
+**/*.key
+app/local.properties
+
+# Data / generated
+ml/data/
+ml/.venv/
+ml/models/*.joblib
+backend/data/
+**/__pycache__/
+*.pyc
+
+# Android / Gradle
+app/.gradle/
+app/build/
+app/**/build/
+app/.idea/
+*.apk
+!docs/release/*.apk
+
+# Course handout (instructor copyright)
+BCA182 - Project 1.pdf
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/

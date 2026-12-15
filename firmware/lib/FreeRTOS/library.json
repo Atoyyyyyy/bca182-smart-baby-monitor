@@ -1,0 +1,12 @@
+{
+  "name": "FreeRTOS-Kernel",
+  "version": "10.3.1",
+  "description": "FreeRTOS Kernel V10.3.1 (MIT), copied unmodified from STM32CubeF4 1.28.3 Middlewares/Third_Party/FreeRTOS. Port: GCC/ARM_CM4F, heap: heap_4. Configuration lives in the project include/FreeRTOSConfig.h.",
+  "license": "MIT",
+  "frameworks": "stm32cube",
+  "platforms": "ststm32",
+  "build": {
+    "includeDir": "include",
+    "srcDir": "src"
+  }
+}

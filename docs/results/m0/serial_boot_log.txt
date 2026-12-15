@@ -1,0 +1,6 @@
+[     0.001] boot   babymon-rtspark 0.1.0-m0 (Dec 15 2026 14:19:33)
+[     0.007] boot   SYSCLK=168000000 Hz source=HSE 8MHz, FreeRTOS V10.3.1, heap=57344 B in CCM
+[     0.015] boot   starting scheduler
+[     2.019] health uptime=2s period=2000ms heap_free=53128 heap_min=53128 hwm(blink)=131 hwm(health)=281
+[     4.019] health uptime=4s period=2000ms heap_free=53128 heap_min=53128 hwm(blink)=131 hwm(health)=140
+[     6.019] health uptime=6s period=2000ms heap_free=53128 heap_min=53128 hwm(blink)=131 hwm(health)=140
