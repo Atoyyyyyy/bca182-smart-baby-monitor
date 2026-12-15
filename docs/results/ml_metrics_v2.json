@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "name": "cry-hist_gboost-v2",
+    "algorithm": "hist_gboost",
+    "trained_at": "2026-12-15T07:06:25+0000",
+    "feature_dim": 117,
+    "sr": 16000,
+    "window_s": 1.0,
+    "fmax_hz": 4000.0,
+    "silence_rms": 0.002,
+    "seed": 42,
+    "sklearn": "1.5.2",
+    "numpy": "2.1.3",
+    "scipy": "1.14.1",
+    "python": "3.11.18",
+    "n_train_windows": 26132
+  },
+  "threshold": 0.567,
+  "cv": {
+    "logreg": {
+      "roc_auc": 0.9021,
+      "avg_precision": 0.7139
+    },
+    "random_forest": {
+      "roc_auc": 0.9279,
+      "avg_precision": 0.8062
+    },
+    "hist_gboost": {
+      "roc_auc": 0.9459,
+      "avg_precision": 0.8473
+    }
+  },
+  "validation": {
+    "precision": 0.769,
+    "recall": 0.758,
+    "f1": 0.763,
+    "confusion": [
+      [
+        20500,
+        1046
+      ],
+      [
+        1110,
+        3476
+      ]
+    ]
+  },
+  "test_windows": {
+    "precision": 0.942,
+    "recall": 0.855,
+    "f1": 0.897,
+    "confusion": [
+      [
+        1116,
+        57
+      ],
+      [
+        157,
+        927
+      ]
+    ],
+    "roc_auc": 0.9748,
+    "avg_precision": 0.9733
+  },
+  "test_clips": {
+    "precision": 0.907,
+    "recall": 0.907,
+    "f1": 0.907,
+    "confusion": [
+      [
+        183,
+        10
+      ],
+      [
+        10,
+        97
+      ]
+    ]
+  },
+  "fresh_negatives": {
+    "false_alarms": 15,
+    "clips": 294
+  },
+  "per_source": {
+    "donateacry/cry": "90/99",
+    "esc50/cry": "7/8",
+    "esc50/non-cry": "88/98",
+    "fsdd/non-cry": "83/83",
+    "synthetic/non-cry": "12/12"
+  },
+  "false_positive_categories": {
+    "pig": 1,
+    "sneezing": 1,
+    "cow": 1,
+    "insects": 2,
+    "dog": 2,
+    "pouring_water": 1,
+    "laughing": 3,
+    "hen": 5,
+    "hand_saw": 1,
+    "siren": 2,
+    "fireworks": 1,
+    "wind": 1,
+    "car_horn": 1,
+    "door_wood_creaks": 1,
+    "drinking_sipping": 2
+  },
+  "robustness": {
+    "pink noise (unseen seeds) SNR 20 dB": 0.897,
+    "pink noise (unseen seeds) SNR 10 dB": 0.869,
+    "pink noise (unseen seeds) SNR 5 dB": 0.813,
+    "real ambient recordings (ESC fold 5, unseen) SNR 20 dB": 0.888,
+    "real ambient recordings (ESC fold 5, unseen) SNR 10 dB": 0.822,
+    "gain x0.1": 0.832,
+    "gain x3.0": 0.925
+  },
+  "latency": {
+    "mean_ms": 5.8,
+    "p95_ms": 6.69,
+    "n": 200
+  },
+  "model_kb": 658.6,
+  "counts": {
+    "train_clips": 2421,
+    "test_clips": 300,
+    "test_cry_clips": 107,
+    "test_noncry_clips": 193,
+    "fresh_negative_clips": 294,
+    "test_windows": 2257,
+    "test_cry_windows": 1084
+  }
+}

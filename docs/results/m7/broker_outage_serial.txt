@@ -1,0 +1,65 @@
+[    40.045] health up=40s heap=32432 min=32432 net=ONLINE rssi=-48 pub=497 fail=0 | sensor period=100000us jitter_max=8267us err=0 | ev queued=4 sent=4 pending=0 dropped=0 qdrop=0
+[    40.061] health audio ch=0 fault=0 windows=35 sent=30 quiet=5 dropped=0 overruns=0 level=-40dBFS peak=1008 isr->task max=8us tx=35ms clipped=0
+[    40.075] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=688 Tmr Svc=214 wifi_xfer=443 audio_tx=241
+[    40.088] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=59 net=3735 audio=32
+[    44.402] mqtt   connection lost/refused (status=256)
+[    44.407] net    state ONLINE -> MQTT
+[    50.045] health up=50s heap=32432 min=32432 net=MQTT rssi=-48 pub=563 fail=0 | sensor period=100000us jitter_max=8800us err=0 | ev queued=4 sent=4 pending=0 dropped=0 qdrop=0
+[    50.061] health audio ch=0 fault=0 windows=45 sent=34 quiet=11 dropped=0 overruns=0 level=-41dBFS peak=896 isr->task max=15us tx=22ms clipped=0
+[    50.075] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=688 Tmr Svc=214 wifi_xfer=443 audio_tx=241
+[    50.089] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=59 net=3735 audio=32
+[    60.045] health up=60s heap=32432 min=32432 net=MQTT rssi=-48 pub=563 fail=0 | sensor period=100000us jitter_max=8800us err=0 | ev queued=4 sent=4 pending=0 dropped=0 qdrop=0
+[    60.061] health audio ch=0 fault=0 windows=55 sent=34 quiet=21 dropped=0 overruns=0 level=-41dBFS peak=860 isr->task max=15us tx=22ms clipped=0
+[    60.075] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=688 wifi_xfer=443 audio_tx=241 Tmr Svc=214
+[    60.088] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=59 net=3735 audio=32
+[    64.708] mqtt   connection lost/refused (status=256)
+[    65.990] event  Loud sound (unclassified, server offline), -29 dBFS
+[    65.996] event  #5 LOUD_SOUND [warning] Loud sound (unclassified, server offline), -29 dBFS (queued 1)
+[    70.045] health up=70s heap=32432 min=32432 net=MQTT rssi=-48 pub=563 fail=0 | sensor period=100000us jitter_max=8800us err=0 | ev queued=5 sent=4 pending=1 dropped=0 qdrop=0
+[    70.061] health audio ch=0 fault=0 windows=64 sent=34 quiet=30 dropped=0 overruns=0 level=-29dBFS peak=4524 isr->task max=15us tx=22ms clipped=0
+[    70.075] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=688 Tmr Svc=214 wifi_xfer=443 audio_tx=241
+[    70.088] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=59 net=3735 audio=32
+[    80.045] health up=80s heap=32432 min=32432 net=MQTT rssi=-48 pub=563 fail=0 | sensor period=100000us jitter_max=8800us err=0 | ev queued=5 sent=4 pending=1 dropped=0 qdrop=0
+[    80.061] health audio ch=0 fault=0 windows=74 sent=34 quiet=40 dropped=0 overruns=0 level=-41dBFS peak=868 isr->task max=15us tx=22ms clipped=0
+[    80.075] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=688 wifi_xfer=443 audio_tx=241 Tmr Svc=214
+[    80.088] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=59 net=3735 audio=32
+[    83.259] mqtt   connection lost/refused (status=256)
+[    90.045] health up=90s heap=32432 min=32432 net=MQTT rssi=-48 pub=563 fail=0 | sensor period=100000us jitter_max=8800us err=0 | ev queued=5 sent=4 pending=1 dropped=0 qdrop=0
+[    90.061] health audio ch=0 fault=0 windows=84 sent=34 quiet=50 dropped=0 overruns=0 level=-41dBFS peak=872 isr->task max=15us tx=22ms clipped=0
+[    90.075] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=688 Tmr Svc=214 wifi_xfer=443 audio_tx=241
+[    90.089] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=59 net=3735 audio=32
+[   100.045] health up=100s heap=32432 min=32432 net=MQTT rssi=-48 pub=563 fail=0 | sensor period=100000us jitter_max=8800us err=0 | ev queued=5 sent=4 pending=1 dropped=0 qdrop=0
+[   100.061] health audio ch=0 fault=0 windows=94 sent=34 quiet=60 dropped=0 overruns=0 level=-41dBFS peak=912 isr->task max=16us tx=22ms clipped=0
+[   100.075] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=688 wifi_xfer=443 audio_tx=241 Tmr Svc=214
+[   100.088] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=59 net=3735 audio=32
+[   101.810] mqtt   connection lost/refused (status=256)
+[   105.153] mqtt   connected to 192.168.1.6:1884
+[   105.157] net    state MQTT -> ONLINE
+[   110.045] health up=110s heap=32432 min=32432 net=ONLINE rssi=-45 pub=630 fail=0 | sensor period=100000us jitter_max=8800us err=0 | ev queued=5 sent=5 pending=0 dropped=0 qdrop=0
+[   110.075] health audio ch=0 fault=0 windows=104 sent=39 quiet=65 dropped=0 overruns=0 level=-36dBFS peak=2236 isr->task max=16us tx=51ms clipped=0
+[   110.093] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=677 Tmr Svc=214 wifi_xfer=443 audio_tx=241
+[   110.106] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=59 net=3735 audio=32
+[   120.045] health up=120s heap=32432 min=32432 net=ONLINE rssi=-45 pub=794 fail=0 | sensor period=91238us jitter_max=8800us err=0 | ev queued=5 sent=5 pending=0 dropped=0 qdrop=0
+[   120.061] health audio ch=0 fault=0 windows=113 sent=48 quiet=65 dropped=0 overruns=0 level=-41dBFS peak=1148 isr->task max=16us tx=55ms clipped=0
+[   120.075] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=677 Tmr Svc=214 wifi_xfer=443 audio_tx=241
+[   120.089] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=59 net=3735 audio=32
+[   130.045] health up=130s heap=32432 min=32432 net=ONLINE rssi=-45 pub=958 fail=0 | sensor period=100000us jitter_max=8800us err=0 | ev queued=5 sent=5 pending=0 dropped=0 qdrop=0
+[   130.062] health audio ch=0 fault=0 windows=123 sent=58 quiet=65 dropped=0 overruns=0 level=-43dBFS peak=732 isr->task max=16us tx=21ms clipped=0
+[   130.075] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=677 Tmr Svc=214 wifi_xfer=443 audio_tx=241
+[   130.089] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=59 net=3735 audio=32
+[   140.045] health up=140s heap=32432 min=32432 net=ONLINE rssi=-44 pub=1122 fail=0 | sensor period=99997us jitter_max=8800us err=0 | ev queued=5 sent=5 pending=0 dropped=0 qdrop=0
+[   140.061] health audio ch=0 fault=0 windows=133 sent=68 quiet=65 dropped=0 overruns=0 level=-42dBFS peak=820 isr->task max=16us tx=26ms clipped=0
+[   140.075] health stack HWM (words free): health=220 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=677 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[   140.089] health wdog worst check-in gap ms: sensor=108 eventmgr=101 ui=63 net=3735 audio=32
+[   150.045] health up=150s heap=32432 min=32432 net=ONLINE rssi=-44 pub=1286 fail=0 | sensor period=100000us jitter_max=11844us err=0 | ev queued=5 sent=5 pending=0 dropped=0 qdrop=0
+[   150.063] health audio ch=0 fault=0 windows=143 sent=78 quiet=65 dropped=0 overruns=0 level=-42dBFS peak=828 isr->task max=16us tx=59ms clipped=0
+[   150.076] health stack HWM (words free): health=218 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=677 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[   150.090] health wdog worst check-in gap ms: sensor=111 eventmgr=101 ui=63 net=3735 audio=32
+[   160.045] health up=160s heap=32432 min=32432 net=ONLINE rssi=-44 pub=1434 fail=0 | sensor period=99999us jitter_max=11844us err=0 | ev queued=5 sent=5 pending=0 dropped=0 qdrop=0
+[   160.061] health audio ch=0 fault=0 windows=152 sent=87 quiet=65 dropped=0 overruns=0 level=-35dBFS peak=2144 isr->task max=22us tx=34ms clipped=0
+[   160.075] health stack HWM (words free): health=218 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=677 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[   160.089] health wdog worst check-in gap ms: sensor=111 eventmgr=101 ui=63 net=3735 audio=32
+[   170.045] health up=170s heap=32432 min=32432 net=ONLINE rssi=-44 pub=1598 fail=0 | sensor period=100000us jitter_max=11844us err=0 | ev queued=5 sent=5 pending=0 dropped=0 qdrop=0
+[   170.062] health audio ch=0 fault=0 windows=162 sent=97 quiet=65 dropped=0 overruns=0 level=-40dBFS peak=1064 isr->task max=22us tx=27ms clipped=0
+[   170.076] health stack HWM (words free): health=218 IDLE=107 ui=410 sensor=267 eventmgr=463 audio=168 net=677 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[   170.089] health wdog worst check-in gap ms: sensor=111 eventmgr=101 ui=63 net=3735 audio=32

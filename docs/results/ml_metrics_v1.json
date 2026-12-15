@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "name": "cry-hist_gboost-v1",
+    "algorithm": "hist_gboost",
+    "trained_at": "2026-12-15T06:59:34+0000",
+    "feature_dim": 117,
+    "sr": 16000,
+    "window_s": 1.0,
+    "fmax_hz": 4000.0,
+    "silence_rms": 0.002,
+    "seed": 42,
+    "sklearn": "1.5.2",
+    "numpy": "2.1.3",
+    "scipy": "1.14.1",
+    "python": "3.11.18",
+    "n_train_windows": 6123
+  },
+  "threshold": 0.624,
+  "cv": {
+    "logreg": {
+      "roc_auc": 0.9591,
+      "avg_precision": 0.932
+    },
+    "random_forest": {
+      "roc_auc": 0.9732,
+      "avg_precision": 0.9609
+    },
+    "hist_gboost": {
+      "roc_auc": 0.9779,
+      "avg_precision": 0.9683
+    }
+  },
+  "validation": {
+    "precision": 0.898,
+    "recall": 0.921,
+    "f1": 0.909,
+    "confusion": [
+      [
+        3589,
+        241
+      ],
+      [
+        182,
+        2111
+      ]
+    ]
+  },
+  "test_windows": {
+    "precision": 0.885,
+    "recall": 0.898,
+    "f1": 0.891,
+    "confusion": [
+      [
+        1046,
+        127
+      ],
+      [
+        111,
+        973
+      ]
+    ],
+    "roc_auc": 0.9686,
+    "avg_precision": 0.965
+  },
+  "test_clips": {
+    "precision": 0.839,
+    "recall": 0.925,
+    "f1": 0.88,
+    "confusion": [
+      [
+        174,
+        19
+      ],
+      [
+        8,
+        99
+      ]
+    ]
+  },
+  "per_source": {
+    "donateacry/cry": "94/99",
+    "esc50/cry": "5/8",
+    "esc50/non-cry": "79/98",
+    "fsdd/non-cry": "83/83",
+    "synthetic/non-cry": "12/12"
+  },
+  "false_positive_categories": {
+    "pig": 1,
+    "siren": 1,
+    "toilet_flush": 1,
+    "cat": 1,
+    "sneezing": 1,
+    "cow": 2,
+    "rooster": 1,
+    "insects": 1,
+    "dog": 2,
+    "pouring_water": 2,
+    "clock_tick": 1,
+    "snoring": 1,
+    "laughing": 1,
+    "hen": 2,
+    "hand_saw": 1
+  },
+  "robustness": {
+    "pink_noise_snr_20dB_recall": 0.776,
+    "pink_noise_snr_10dB_recall": 0.168,
+    "pink_noise_snr_5dB_recall": 0.009,
+    "gain_x0.1_recall": 0.822,
+    "gain_x3.0_recall": 0.935
+  },
+  "latency": {
+    "mean_ms": 5.06,
+    "p95_ms": 6.1,
+    "n": 200
+  },
+  "model_kb": 590.1,
+  "counts": {
+    "train_clips": 1147,
+    "test_clips": 300,
+    "test_cry_clips": 107,
+    "test_noncry_clips": 193,
+    "test_windows": 2257,
+    "test_cry_windows": 1084
+  }
+}

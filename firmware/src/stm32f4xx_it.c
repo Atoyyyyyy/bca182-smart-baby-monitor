@@ -21,3 +21,16 @@ void MemManage_Handler(void) { fault_halt("MemManage"); }
 void BusFault_Handler(void) { fault_halt("BusFault"); }
 void UsageFault_Handler(void) { fault_halt("UsageFault"); }
 void DebugMon_Handler(void) { }
+
+/* ---- External interrupts (priority >= 5: may use FreeRTOS FromISR APIs) ---- */
+#include "rw007.h"
+
+void EXTI15_10_IRQHandler(void)
+{
+    HAL_GPIO_EXTI_IRQHandler(WIFI_INT_PIN);   /* PG11: RW007 INT/BUSY */
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t pin)
+{
+    if (pin == WIFI_INT_PIN) rw007_int_isr();
+}

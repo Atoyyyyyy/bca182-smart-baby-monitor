@@ -88,6 +88,21 @@
 #define MATRIX_EN_PORT          GPIOF
 #define MATRIX_EN_PIN           GPIO_PIN_2
 
-/* ---- Buzzer: VERIFY from schematic (not listed in RT-Thread BSP) ---- */
+/* ---- Audio codec ES8388 on I2S3 full duplex (STM32 = master). Derived from the F407 AF map:
+ * PC10-12 belong to SDIO and PA4 to the DAC, so I2S3 must use PB3/PA15/PB5 (+PB4 ext, PC7 MCK). VERIFY on board. */
+#define I2S3_CK_PIN             GPIO_PIN_3    /* PB3  AF6 */
+#define I2S3_SD_PIN             GPIO_PIN_5    /* PB5  AF6 (to codec DAC, unused) */
+#define I2S3_EXTSD_PIN          GPIO_PIN_4    /* PB4  AF7 I2S3ext_SD (from codec ADC) */
+#define I2S3_WS_PORT            GPIOA
+#define I2S3_WS_PIN             GPIO_PIN_15   /* PA15 AF6 */
+#define I2S3_MCK_PORT           GPIOC
+#define I2S3_MCK_PIN            GPIO_PIN_7    /* PC7  AF6 */
+
+/* ---- Buzzer: PB0 (TIM3_CH3, AF2), driven high = sound. VERIFY: boot chirp must be audible ---- */
+#define BUZZER_PORT             GPIOB
+#define BUZZER_PIN              GPIO_PIN_0
+#define BUZZER_AF               GPIO_AF2_TIM3
+#define BUZZER_TIM              TIM3
+#define BUZZER_IDLE             GPIO_PIN_RESET
 
 #endif /* BOARD_PINS_H */

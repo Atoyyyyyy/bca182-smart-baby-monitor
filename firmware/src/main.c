@@ -1,13 +1,19 @@
 /*
  * Smart Baby Monitor — RT-Spark (STM32F407ZGT6) firmware entry point.
- * STM32Cube HAL + FreeRTOS. Milestone M0: clock, console, LED blink task, health task.
+ * STM32Cube HAL + FreeRTOS. Tasks: SensorTask, EventMgrTask, UiTask (src/app), NetTask + wifi_xfer
+ * (src/net), HealthTask (here). See docs/ARCHITECTURE.md for priorities/periods/stacks.
  */
+#include <stdio.h>
 #include "stm32f4xx_hal.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "board_pins.h"
 #include "app_config.h"
 #include "log.h"
+#include "net.h"
+#include "app.h"
+#include "watchdog.h"
+#include "soft_i2c.h"
 
 /* FreeRTOS heap in 64 KB CCM RAM (CPU-only, not DMA-reachable) to keep main SRAM for
  * DMA buffers, Wi-Fi/lwIP and audio. configAPPLICATION_ALLOCATED_HEAP = 1. */
@@ -80,35 +86,59 @@ static void Board_GPIO_Init(void)
     HAL_GPIO_Init(GPIOF, &g);
 }
 
-/* ---- Tasks ---- */
+/* ---- Reset cause (reported in the boot event, FW-12 evidence) ---- */
+const char *g_reset_cause = "unknown";
 
-static TaskHandle_t s_blink_task;
-static TaskHandle_t s_health_task;
-
-static void BlinkTask(void *arg)
+static void read_reset_cause(void)
 {
-    TickType_t last = xTaskGetTickCount();
-    uint32_t n = 0;
-    for (;;) {
-        HAL_GPIO_TogglePin(LED_R_PORT, LED_R_PIN);
-        if ((++n % 2U) == 0U) HAL_GPIO_TogglePin(LED_B_PORT, LED_B_PIN);
-        vTaskDelayUntil(&last, pdMS_TO_TICKS(BLINK_PERIOD_MS));
-    }
+    if (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST))      g_reset_cause = "watchdog (IWDG)";
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_WWDGRST)) g_reset_cause = "window watchdog";
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_SFTRST))  g_reset_cause = "software/debugger";
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_PORRST))  g_reset_cause = "power-on";
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_BORRST))  g_reset_cause = "brown-out";
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_PINRST))  g_reset_cause = "reset button";
+    __HAL_RCC_CLEAR_RESET_FLAGS();
 }
 
+/* ---- HealthTask: runtime metrics every HEALTH_PERIOD_MS (FW-11) ---- */
 static void HealthTask(void *arg)
 {
+    (void)arg;
+    static TaskStatus_t ts[16];
+    char hw[220];
+    app_state_t st;
     TickType_t last = xTaskGetTickCount();
-    TickType_t prev = last;
+    uint32_t sec = 0;
+    wd_start();
     for (;;) {
-        vTaskDelayUntil(&last, pdMS_TO_TICKS(HEALTH_PERIOD_MS));
-        TickType_t now = xTaskGetTickCount();
-        LOGI("health", "uptime=%lus period=%lums heap_free=%u heap_min=%u hwm(blink)=%lu hwm(health)=%lu",
-             (unsigned long)(now / configTICK_RATE_HZ), (unsigned long)(now - prev),
+        vTaskDelayUntil(&last, pdMS_TO_TICKS(1000));   /* 1 s: services the watchdog (FW-12) */
+        wd_service();
+        if (++sec < HEALTH_PERIOD_MS / 1000U) continue;
+        sec = 0;
+        const net_status_t *ns = net_get_status();
+        app_get(&st);
+        LOGI("health", "up=%lus heap=%u min=%u net=%s rssi=%ld pub=%lu fail=%lu | sensor period=%luus jitter_max=%luus err=%lu | ev queued=%lu sent=%lu pending=%lu dropped=%lu qdrop=%lu",
+             (unsigned long)(xTaskGetTickCount() / configTICK_RATE_HZ),
              (unsigned)xPortGetFreeHeapSize(), (unsigned)xPortGetMinimumEverFreeHeapSize(),
-             (unsigned long)uxTaskGetStackHighWaterMark(s_blink_task),
-             (unsigned long)uxTaskGetStackHighWaterMark(NULL));
-        prev = now;
+             net_state_name(ns->state), (long)ns->rssi, (unsigned long)ns->publishes, (unsigned long)ns->publish_fail,
+             (unsigned long)st.sensor_period_us, (unsigned long)st.sensor_jitter_us_max, (unsigned long)st.sensor_err,
+             (unsigned long)st.ev_queued, (unsigned long)st.ev_sent, (unsigned long)st.ev_pending,
+             (unsigned long)st.ev_dropped, (unsigned long)st.q_drops);
+        LOGI("health", "audio ch=%u fault=%u windows=%lu sent=%lu quiet=%lu dropped=%lu overruns=%lu level=%lddBFS peak=%d isr->task max=%luus tx=%lums clipped=%lu floor=%lddBFS gate=%lddBFS",
+             g_audio.channel, g_audio.fault, (unsigned long)g_audio.windows, (unsigned long)g_audio.windows_sent,
+             (unsigned long)g_audio.windows_quiet, (unsigned long)g_audio.windows_dropped, (unsigned long)g_audio.overruns,
+             (long)g_audio.level_dbfs, (int)g_audio.peak, (unsigned long)g_audio.isr_latency_us_max, (unsigned long)g_audio.last_tx_ms, (unsigned long)g_audio.clipped,
+             (long)g_audio.floor_dbfs, (long)g_audio.gate_dbfs);
+        const UBaseType_t n = uxTaskGetSystemState(ts, 16, NULL);
+        int k = snprintf(hw, sizeof hw, "stack HWM (words free):");
+        for (UBaseType_t i = 0; i < n && k > 0 && k < (int)sizeof hw; i++) {
+            k += snprintf(hw + k, sizeof hw - (size_t)k, " %s=%u", ts[i].pcTaskName, (unsigned)ts[i].usStackHighWaterMark);
+        }
+        LOGI("health", "%s", hw);
+        LOGI("health", "wdog worst check-in gap ms: sensor=%lu eventmgr=%lu ui=%lu net=%lu audio=%lu",
+             (unsigned long)wd_worst_gap_ms(WD_SENSOR), (unsigned long)wd_worst_gap_ms(WD_EVENT),
+             (unsigned long)wd_worst_gap_ms(WD_UI), (unsigned long)wd_worst_gap_ms(WD_NET),
+             (unsigned long)wd_worst_gap_ms(WD_AUDIO));
     }
 }
 
@@ -117,15 +147,18 @@ int main(void)
     HAL_Init();
     SystemClock_Config();
     Board_GPIO_Init();
+    read_reset_cause();
+    dwt_init();
     log_init();
 
     LOGI("boot", "%s %s (%s %s)", FW_NAME, FW_VERSION, __DATE__, __TIME__);
-    LOGI("boot", "SYSCLK=%lu Hz source=%s, FreeRTOS %s, heap=%u B in CCM",
+    LOGI("boot", "SYSCLK=%lu Hz source=%s, FreeRTOS %s, heap=%u B in CCM, reset=%s",
          (unsigned long)HAL_RCC_GetSysClockFreq(), s_clock_from_hsi ? "HSI(fallback)" : "HSE 8MHz",
-         tskKERNEL_VERSION_NUMBER, (unsigned)configTOTAL_HEAP_SIZE);
+         tskKERNEL_VERSION_NUMBER, (unsigned)configTOTAL_HEAP_SIZE, g_reset_cause);
 
-    if (xTaskCreate(BlinkTask, "blink", STACK_BLINK, NULL, PRIO_BLINK, &s_blink_task) != pdPASS) Error_Handler();
-    if (xTaskCreate(HealthTask, "health", STACK_HEALTH, NULL, PRIO_HEALTH, &s_health_task) != pdPASS) Error_Handler();
+    if (xTaskCreate(HealthTask, "health", STACK_HEALTH, NULL, PRIO_HEALTH, NULL) != pdPASS) Error_Handler();
+    app_start();
+    net_start();
 
     LOGI("boot", "starting scheduler");
     vTaskStartScheduler();

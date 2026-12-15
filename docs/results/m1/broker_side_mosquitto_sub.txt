@@ -1,0 +1,5 @@
+babymon/spark01/status online
+babymon/spark01/heartbeat {"uptime_s":17,"heap_free":45904,"rssi":0,"xfers":106,"spi_err":0,"reconnects":0}
+babymon/spark01/heartbeat {"uptime_s":22,"heap_free":45904,"rssi":0,"xfers":114,"spi_err":0,"reconnects":0}
+babymon/spark01/heartbeat {"uptime_s":27,"heap_free":45904,"rssi":0,"xfers":124,"spi_err":0,"reconnects":0}
+Timed out
