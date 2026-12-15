@@ -34,3 +34,5 @@ BCA182 - Project 1.pdf
 .DS_Store
 Thumbs.db
 .vscode/
+ml/models/cry_model_v2.joblib
+backend/mosquitto/data/

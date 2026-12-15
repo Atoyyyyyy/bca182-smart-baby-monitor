@@ -1,4 +1,4 @@
-"""Train + evaluate the baby-cry detector (backend inference model), v2.
+"""Train + evaluate the baby-cry detector (backend inference model), v3.
 
 Run (same image/library versions as the inference service):
     bash ml/fetch_data.sh
@@ -22,6 +22,11 @@ v2 changes vs v1 (after reading the v1 error analysis, docs/results/ml_eval_v1_b
     * all 32 fold-1-4 clips per ESC-50 class as negatives (v1: 6), for more hard negatives (animals, laughing)
     * noise augmentation: each training clip gets one copy mixed with white/pink/brown noise or a real
       ambient ESC-50 *training* recording at 0-20 dB SNR, gain -12..+6 dB (window selection uses the clean clip)
+v3 changes vs v2 (after the first live test through the board's microphone, docs/results/m5_live_audio_run1.md):
+    * in-room device calibration: training-split clips replayed through the laptop speaker and recorded by the RT-Spark
+      (ml/record_device.py + backend/tools/live_audio_test.py --split train), plus room/fan noise, are added as
+      `device` training windows (3 augmented copies each). Windows recorded while HELD-OUT test clips played form a
+      separate `test_device` set, so v2 and v3 are compared on identical board recordings. Test splits are unchanged.
 """
 from __future__ import annotations
 
@@ -51,7 +56,7 @@ from sklearn.preprocessing import StandardScaler
 from app import features as F
 from app.alerts import AlertConfig, AlertEngine
 
-VERSION = "v2"
+VERSION = "v3"
 SEED = 42
 DATA = "/ml/data"
 OUT_MODEL = "/ml/models/cry_model.joblib"
@@ -82,6 +87,51 @@ def read_wav(path: str):
     else:
         x = x.astype(np.float32)
     return x, sr
+
+
+DEVICE_DIR = f"{DATA}/device"
+DEV_PLAY_DELAY_MS = 600        # PowerShell SoundPlayer start-up: sound begins ~0.6 s after the logged t0
+DEV_RX_TO_START_MS = 1050      # recorder receive time = window end + ~50 ms transfer
+DEV_AUG_COPIES = 3             # device windows are few: clean + 3 augmented copies each
+
+
+def device_clips():
+    """1 s windows recorded through the board microphone, labelled from the play logs by time overlap."""
+    raw = sorted(glob.glob(f"{DEVICE_DIR}/raw/*.wav"))
+    segs = []
+    for f in sorted(glob.glob(f"{DEVICE_DIR}/play_*.csv")):
+        tag = os.path.basename(f)[5:-4]
+        for r in csv.DictReader(open(f)):
+            delay = 0 if r["source"] == "room" else DEV_PLAY_DELAY_MS
+            segs.append(dict(r, tag=tag, a=int(r["t0_ms"]) + delay, b=int(r["t_end_ms"])))
+    if not raw or not segs:
+        return []
+    sess = {}
+    for t in {s["tag"] for s in segs}:
+        ss = [s for s in segs if s["tag"] == t]
+        sess[t] = (min(s["a"] for s in ss) - 3000, max(s["b"] for s in ss) + 8000)
+
+    def split_of(sp):
+        return "train" if sp == "train" else "test_device"
+
+    out = []
+    for f in raw:
+        rx, _cap, _wid = (int(v) for v in os.path.basename(f)[:-4].split("_"))
+        st = rx - DEV_RX_TO_START_MS
+        en = st + 1000
+        tag = next((t for t, (lo, hi) in sess.items() if lo <= st <= hi), None)
+        if tag is None:
+            continue                                   # recorded outside any logged session: not used
+        ss = [s for s in segs if s["tag"] == tag]
+        ov, best = max(((min(en, s["b"]) - max(st, s["a"]), s) for s in ss), key=lambda o: o[0])
+        if ov >= 600:
+            out.append(dict(id=f"dev_{tag}_{rx}", paths=[f], label=int(best["label"]), source="device",
+                            category=best["category"], group=best["group"], split=split_of(best["split"]),
+                            clip=best["clip"], t=rx, tag=tag))
+        elif all(st - s["b"] >= 1500 or s["a"] - en >= 300 for s in ss):   # well clear of every played clip
+            out.append(dict(id=f"dev_{tag}_{rx}", paths=[f], label=0, source="device", category="room_gap",
+                            group=f"room:{tag}", split=split_of(ss[0]["split"]), clip=f"room_{tag}", t=rx, tag=tag))
+    return out
 
 
 def clip_list():
@@ -194,8 +244,9 @@ def train_clip_features(c, ambient_paths, augment_on: bool):
     starts = select_starts(x, seed)
     feats = [F.extract(x[s:s + F.WIN_SAMPLES]) for s in starts]
     if augment_on and starts:
-        xa = augment(x, seed, ambient_paths)
-        feats += [F.extract(xa[s:s + F.WIN_SAMPLES]) for s in starts]
+        for k in range(DEV_AUG_COPIES if c["source"] == "device" else 1):
+            xa = augment(x, seed + k, ambient_paths)
+            feats += [F.extract(xa[s:s + F.WIN_SAMPLES]) for s in starts]
     return feats
 
 
@@ -251,7 +302,7 @@ def evaluate_clips(model, thr, clips, audio):
 # ----------------------------------------------------------------------------- main
 def main():
     t_start = time.time()
-    clips = clip_list()
+    clips = clip_list() + device_clips()
     os.makedirs(RES, exist_ok=True)
     os.makedirs(os.path.dirname(OUT_MODEL), exist_ok=True)
     with open(f"{RES}/ml_dataset_split.csv", "w", newline="") as fh:
@@ -338,6 +389,38 @@ def main():
         hit = sum(episode_fires(prob_gated(model, stream_windows(np.clip(audio[c["id"]] * g, -1, 1))), thr) for c in cry_test)
         robust[f"gain x{g}"] = round(hit / len(cry_test), 3)
 
+    # ---------------- device-channel test set (held-out clips recorded through the board), v2 vs v3
+    dev_test = sorted([c for c in clips if c["split"] == "test_device"], key=lambda c: c["t"])
+    device = {}
+    if dev_test:
+        dws = [load_clip(c)[:F.WIN_SAMPLES] for c in dev_test]
+        Xd = np.stack([F.extract(w) for w in dws])
+        silent = np.array([F.rms(w) < F.SILENCE_RMS for w in dws])
+        yd = np.array([c["label"] for c in dev_test])
+        models = {VERSION: (model, thr)}
+        if os.path.exists("/ml/models/cry_model_v2.joblib"):
+            b = joblib.load("/ml/models/cry_model_v2.joblib")
+            models["v2"] = (b["model"], float(b["threshold"]))
+        for name, (mdl, th) in models.items():
+            pd_ = mdl.predict_proba(Xd)[:, 1]
+            pd_[silent] = 0.0
+            d = prf(yd, (pd_ >= th).astype(int))
+            if 0 < yd.sum() < len(yd):
+                d["roc_auc"] = round(float(roc_auc_score(yd, pd_)), 4)
+            per_clip = defaultdict(list)
+            for c, pv in zip(dev_test, pd_):
+                if c["category"] != "room_gap":
+                    per_clip[(c["tag"], c["clip"], c["label"], c["category"])].append(float(pv))
+            ep = [(k[2], int(episode_fires(v, th)), k[3], round(max(v), 3), len(v)) for k, v in per_clip.items()]
+            room = pd_[np.array([c["category"] == "room_gap" for c in dev_test])]
+            d["episode"] = prf(np.array([e[0] for e in ep]), np.array([e[1] for e in ep])) if ep else None
+            d["room_windows"] = dict(n=int(len(room)), above_thr=int((room >= th).sum()))
+            d["clips"] = [dict(label=e[0], fired=e[1], category=e[2], max_p=e[3], windows=e[4]) for e in ep]
+            d["threshold"] = round(th, 3)
+            device[name] = d
+            print(f"DEVICE test {name}: windows {len(yd)} P/R/F1 {d['precision']}/{d['recall']}/{d['f1']}  "
+                  f"episodes {d['episode'] and d['episode']['confusion']}  room>thr {d['room_windows']}")
+
     lat_ws = [w for c in test[:60] for w in stream_windows(audio[c["id"]])][:200]
     lat = []
     for w in lat_ws:
@@ -354,7 +437,7 @@ def main():
     size_kb = os.path.getsize(OUT_MODEL) / 1024
 
     v1 = json.load(open(f"{RES}/ml_metrics_v1.json")) if os.path.exists(f"{RES}/ml_metrics_v1.json") else None
-    metrics = dict(meta=meta, threshold=round(thr, 3), cv=cv_res, validation=val, test_windows=win, test_clips=clip,
+    metrics = dict(meta=meta, threshold=round(thr, 3), cv=cv_res, device_test=device, validation=val, test_windows=win, test_clips=clip,
                    fresh_negatives=dict(false_alarms=fresh_fp, clips=len(fresh_rows)),
                    per_source={f"{a}/{b}": f"{c_}/{d}" for (a, b), (c_, d) in sorted(per_src.items())},
                    false_positive_categories=dict(fp_cat), robustness=robust, latency=latency, model_kb=round(size_kb, 1),
@@ -382,10 +465,13 @@ def main():
     src_rule = {"esc50": ("CC BY-NC 3.0", "cry = `crying_baby`; 49 other classes = hard negatives", "folds 1-4 / fold 5"),
                 "donateacry": ("see repo README", "cry (hungry, tired, discomfort, belly pain, burping)", f"uploader UUID hash, {DONATE_TEST_PCT}% test"),
                 "fsdd": ("CC BY-SA 4.0", "adult speech negatives (6-utterance sequences)", f"speaker `{FSDD_TEST_SPEAKER}` held out"),
-                "synthetic": ("generated", "room tone: white/pink/brown noise, mains hum", "disjoint seeds")}
+                "synthetic": ("generated", "room tone: white/pink/brown noise, mains hum", "disjoint seeds"),
+                "device": ("own recording", "the dataset clips above replayed through the laptop speaker and recorded by the "
+                           "board's ES8388 mic (1 s windows), plus room/fan noise",
+                           "follows the replayed clip's split; held-out clips -> `test_device`")}
     for s, (lic, use, rule) in src_rule.items():
         ntr = sum(1 for c in clips if c["source"] == s and c["split"] == "train")
-        nte = sum(1 for c in clips if c["source"] == s and c["split"] == "test")
+        nte = sum(1 for c in clips if c["source"] == s and c["split"] in ("test", "test_device"))
         L.append(f"| {s} | {lic} | {use} | {ntr} | {nte} | {rule} |")
     L.append(f"\nTraining windows (1 s, 50 % overlap, silent windows dropped, max {MAX_WIN_PER_CLIP} per clip, plus one "
              f"noise-augmented copy of each): **{len(ytr)}** ({int(ytr.sum())} cry / {int((ytr == 0).sum())} non-cry). "
@@ -452,6 +538,37 @@ def main():
             if "snr_10" in k:
                 L.append(f"| recall, pink noise 10 dB | {v} | {robust.get('pink noise (unseen seeds) SNR 10 dB')} |")
         L.append("")
+    v2m = json.load(open(f"{RES}/ml_metrics_v2.json")) if os.path.exists(f"{RES}/ml_metrics_v2.json") else None
+    if device:
+        L.append("## 5b. v3: in-room calibration with the board's microphone\n")
+        L.append("The first live test (`m5_live_audio_run1.md`) showed a domain gap. Cries replayed through the laptop speaker "
+                 "and heard by the ES8388 mic scored much lower than in the offline test, and the steady noise of the room's "
+                 "electric fan scored as high as 0.9. v3 adds **calibration windows recorded through the board** to the "
+                 "training data (training-split clips only, plus room/fan noise). All held-out recordings were kept out of training. "
+                 f"Device training windows: {sum(1 for c in train if c['source'] == 'device')} (before augmentation). "
+                 f"Device test windows: {len(dev_test)}.\n")
+        L.append("| Metric (identical board recordings of held-out clips) | " + " | ".join(device) + " |\n|---|" + "---:|" * len(device))
+        rows_ = [("window precision", lambda d: d["precision"]), ("window recall", lambda d: d["recall"]),
+                 ("window F1", lambda d: d["f1"]), ("window ROC-AUC", lambda d: d.get("roc_auc", "-")),
+                 ("episode recall (cry clips alerted)",
+                  lambda d: f"{d['episode']['confusion'][1][1]}/{sum(d['episode']['confusion'][1])}" if d["episode"] else "-"),
+                 ("episode false alarms (non-cry clips)",
+                  lambda d: f"{d['episode']['confusion'][0][1]}/{sum(d['episode']['confusion'][0])}" if d["episode"] else "-"),
+                 ("room/fan windows above threshold", lambda d: f"{d['room_windows']['above_thr']}/{d['room_windows']['n']}"),
+                 ("threshold", lambda d: d["threshold"])]
+        for lab, f_ in rows_:
+            L.append(f"| {lab} | " + " | ".join(str(f_(d)) for d in device.values()) + " |")
+        if v2m:
+            L.append("\nThe offline test set (section 4) for comparison:\n")
+            L.append(f"| Metric (offline test set) | v2 | {VERSION} |\n|---|---:|---:|")
+            L.append(f"| window F1 | {v2m['test_windows']['f1']} | {win['f1']} |")
+            L.append(f"| episode F1 | {v2m['test_clips']['f1']} | {clip['f1']} |")
+            L.append(f"| episode recall | {v2m['test_clips']['recall']} | {clip['recall']} |")
+            L.append(f"| fresh-negative false alarms | {v2m['fresh_negatives']['false_alarms']}/{v2m['fresh_negatives']['clips']} "
+                     f"| {fresh_fp}/{len(fresh_rows)} |")
+        L.append("\nThe calibration data comes from one room, one board and one speaker. It adapts the model to this deployment "
+                 "(the electric fan and the mic's response) but does not make it more general. A different room would need its "
+                 "own short recording session.\n")
     L.append("## 6. Limitations\n")
     L.append("- The training cries are public recordings (phone and freesound). The live microphone, the room acoustics "
              "and the distance to the baby differ from them. Real-room behaviour is reported separately (section 7).\n"

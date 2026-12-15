@@ -23,7 +23,7 @@ An IoT baby-monitor prototype:
 firmware/   PlatformIO project (framework = stm32cube) + FreeRTOS kernel in lib/FreeRTOS
 backend/    Docker Compose: Mosquitto (auth) + FastAPI/SQLite + cry inference + alert engine
 ml/         Dataset scripts, training and evaluation of the cry classifier
-app/        Android app (Kotlin + Jetpack Compose, Gradle)
+android/    Android app (Kotlin + Jetpack Compose, Gradle CLI build, no Android Studio needed)
 docs/       PRD, milestones, report, results/evidence
 ```
 

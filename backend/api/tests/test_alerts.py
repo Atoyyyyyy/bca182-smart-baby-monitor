@@ -106,3 +106,13 @@ def test_reassembly_rejects_garbage():
     r = Reassembler()
     assert r.add("spark01", b"nope") is None
     assert r.add("spark01", b"XXXX" + bytes(40)) is None
+
+
+def test_cry_positives_must_be_within_last_n_windows():
+    # Regression (live test run 2): two positives separated by quiet windows are separate blips, not a cry episode.
+    e = AlertEngine(cfg())
+    assert e.on_cry_window(0.9, 0.0) == []
+    for t in (1.0, 2.0, 3.0):
+        assert e.on_cry_window(0.1, t) == []
+    assert e.on_cry_window(0.9, 4.0) == []
+    assert e.on_cry_window(0.9, 5.0)               # two in the last three -> alert

@@ -3,13 +3,15 @@
 /* All tunables in one place (FW-7). Thresholds are mirrored in docs/PRD.md section 5. */
 
 #define FW_NAME     "babymon-rtspark"
-#define FW_VERSION  "0.3.0-m4"
+#define FW_VERSION  "0.4.0-m5"
 
 /* Backend broker TCP port on the laptop (host side of docker compose mapping 1884->1883) */
 #define MQTT_BROKER_PORT  1884
 
 /* ---- Task priorities (higher = more urgent; configMAX_PRIORITIES = 7, timer task = 6) ----
- *   wifi_xfer 4 (net/rw007.c) > net 3 (net/net_task.c) = eventmgr 3 > sensor 2 = ui 2 > health 1 */
+ *   audio 5 > wifi_xfer 4 (net/rw007.c) > net 3 (net/net_task.c) = eventmgr 3 > sensor 2 = ui 2 = audio_tx 2 > health 1 */
+#define PRIO_AUDIO      5
+#define PRIO_AUDIO_TX   2
 #define PRIO_EVENT      3
 #define PRIO_SENSOR     2
 #define PRIO_UI         2
@@ -20,6 +22,8 @@
 #define STACK_SENSOR    512
 #define STACK_UI        640
 #define STACK_HEALTH    512
+#define STACK_AUDIO     384
+#define STACK_AUDIO_TX  384
 
 /* ---- Periods (ms) ---- */
 #define SENSOR_PERIOD_MS     100
@@ -52,6 +56,16 @@
 #define MUTE_MS             300000u /* MUTE key: 5 min */
 #define CRY_DISPLAY_HOLD_MS 120000u /* "CRYING" banner auto-clears after 2 min without a new event */
 #define BUZZER_HZ           2700u
+
+/* ---- Audio (onboard ES8388 microphone) ---- */
+#define AUDIO_SR            8000u    /* = the classifier's 0-4 kHz band; 16 KB/s when streaming */
+#define AUDIO_DMA_IRQ_PRIO  6        /* must be >= configMAX_SYSCALL_INTERRUPT_PRIORITY (5) */
+#define AUDIO_ES_INPUT      0x10     /* ES8388 ADCCONTROL2: BSP value for the onboard mic */
+#define AUDIO_ES_PGA        0x88     /* +24 dB PGA on both channels */
+#define AUDIO_MIC_CHANNEL   2        /* 0 = left, 1 = right, 2 = auto-select at boot */
+#define AUDIO_DIGITAL_GAIN  4        /* +12 dB after the PGA (saturating); measured: speaker at 30 cm only reached -45 dBFS */
+#define AUDIO_SEND_RMS      0.003f   /* ~ -50 dBFS after gain (= -62 dBFS at the ADC): quieter windows are not sent */
+#define AUDIO_HOLD_WINDOWS  3        /* keep sending this many windows after a loud one */
 
 /* ---- Display ---- */
 #define TZ_OFFSET_S       (8 * 3600)   /* Asia/Manila, UTC+8 */

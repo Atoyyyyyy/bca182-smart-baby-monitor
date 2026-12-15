@@ -56,6 +56,16 @@ typedef struct {
     int lcd_id;
 } app_state_t;
 
+typedef struct {
+    volatile uint32_t windows, windows_sent, windows_quiet, windows_dropped, overruns, dma_timeouts;
+    volatile uint32_t isr_latency_us_max, last_tx_ms, clipped;
+    volatile float level_dbfs;
+    volatile int16_t peak;
+    volatile uint8_t channel, fault;
+} audio_stats_t;
+extern audio_stats_t g_audio;
+void audio_task_start(void);
+
 extern QueueHandle_t g_app_q;
 
 void app_start(void);                       /* creates queue, mutex and the three app tasks */

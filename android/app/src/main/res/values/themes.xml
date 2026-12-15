@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.BabyMonitor" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#FF1F4E79</item>
+    </style>
+</resources>

@@ -129,6 +129,10 @@ class DB:
         self._exec("INSERT INTO inferences (device,win_id,capture_ms,rx_ms,done_ms,prob,label,source) VALUES (?,?,?,?,?,?,?,?)",
                    (device, win_id, capture_ms, rx_ms, done_ms, prob, label, source))
 
+    def inferences(self, device: str, since_ms: int = 0, limit: int = 200) -> List[Dict[str, Any]]:
+        return self._rows("SELECT * FROM inferences WHERE device=? AND done_ms>=? ORDER BY id DESC LIMIT ?",
+                          (device, since_ms, limit))
+
     def last_inference(self, device: str) -> Optional[Dict[str, Any]]:
         r = self._rows("SELECT * FROM inferences WHERE device=? ORDER BY id DESC LIMIT 1", (device,))
         return r[0] if r else None

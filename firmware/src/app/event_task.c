@@ -218,7 +218,7 @@ static void handle(const app_msg_t *m, app_state_t *st)
 
 static void telemetry(const app_state_t *st)
 {
-    char js[600], ts[21], b[10][12];
+    char js[720], ts[21], b[10][12];
     const net_status_t *ns = net_get_status();
     const sensor_data_t *s = &st->s;
     const bool aht = s->valid & EL_VALID_AHT, als = s->valid & EL_VALID_ALS, imu = s->valid & EL_VALID_IMU;
@@ -226,7 +226,8 @@ static void telemetry(const app_state_t *st)
         "{\"ts\":%s,\"rules\":1,\"t_c\":%s,\"rh\":%s,\"lux\":%s,\"prox\":%s,\"ax\":%s,\"ay\":%s,\"az\":%s,"
         "\"tilt_deg\":%s,\"moved\":%u,\"gyro_max\":%s,\"valid\":%u,\"active\":%lu,\"cry\":%u,\"ringing\":%u,"
         "\"muted\":%u,\"rssi\":%ld,\"heap_free\":%u,\"heap_min\":%u,\"uptime_s\":%lu,\"jit_us\":%lu,"
-        "\"ev_pending\":%u,\"ev_dropped\":%lu,\"q_drops\":%lu,\"sens_err\":%lu}",
+        "\"ev_pending\":%u,\"ev_dropped\":%lu,\"q_drops\":%lu,\"sens_err\":%lu,"
+        "\"snd_dbfs\":%ld,\"aud_sent\":%lu,\"aud_drop\":%lu,\"aud_lat_us\":%lu,\"aud_fault\":%u}",
         u64s(ts, net_time_ms()),
         aht ? fx(b[0], 12, s->t_c, 2) : "null", aht ? fx(b[1], 12, s->rh, 1) : "null",
         als ? fx(b[2], 12, s->lux, 1) : "null", als ? (snprintf(b[3], 12, "%u", s->prox), b[3]) : "null",
@@ -235,7 +236,9 @@ static void telemetry(const app_state_t *st)
         s->valid, (unsigned long)st->active_mask, st->cry_state, st->ringing, st->muted, (long)ns->rssi,
         (unsigned)xPortGetFreeHeapSize(), (unsigned)xPortGetMinimumEverFreeHeapSize(),
         (unsigned long)(now_ms() / 1000U), (unsigned long)st->sensor_jitter_us_max,
-        s_count, (unsigned long)s_dropped, (unsigned long)st->q_drops, (unsigned long)st->sensor_err);
+        s_count, (unsigned long)s_dropped, (unsigned long)st->q_drops, (unsigned long)st->sensor_err,
+        (long)g_audio.level_dbfs, (unsigned long)g_audio.windows_sent, (unsigned long)g_audio.windows_dropped,
+        (unsigned long)g_audio.isr_latency_us_max, g_audio.fault);
     if (n > 0 && n < (int)sizeof js) net_publish("telemetry", js, (uint16_t)n, 0, false);
 }
 

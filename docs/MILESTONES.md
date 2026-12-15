@@ -12,10 +12,10 @@ Status key: `TODO` · `DOING` · `DONE` · `CUT` · `BLOCKED`
 | M0 | Bring-up gate | Firmware | 13:50 – 14:30 | **DONE** 14:25 | Build + flash + COM3 log + LED blink from a FreeRTOS task |
 | M1 | Wi-Fi spike (RW007 + lwIP + MQTT) | Firmware | 14:30 – **17:00 hard stop** | **DONE** 14:47 | Board gets DHCP on "Raemon!" and publishes to Mosquitto, **or** Plan B chosen |
 | M2 | Backend skeleton + simulator | Server | 14:30 – 16:30 (interleaved) | **DONE** 14:50 | Simulator → MQTT → DB → REST/WS works with auth |
-| M3 | Cry classifier + evaluation | ML | 15:30 – 18:00 (training in background) | **DONE** 15:20 | Model trained; 20+20 unseen test report generated |
-| M4 | Sensors + local UI + event logic | Firmware | 17:00 – 18:30 | **DONE** 15:45 | Live T/RH/lux/prox/tilt on LCD + alarms + buttons + unit tests |
-| M5 | Audio: ES8388 probe → cry loop | Firmware + Server | 18:30 – 19:30 | TODO | Cry clip → backend CRY event → device local alarm (board mic **or** laptop-mic node) |
-| M6 | Android app | App | 17:30 – 20:30 (interleaved) | TODO | Dashboard, notification, history, ack, stale, errors on a real phone |
+| M3 | Cry classifier + evaluation | ML | 15:30 – 18:00 (training in background) | **DONE** 15:10 | Model trained; 20+20 unseen test report generated |
+| M4 | Sensors + local UI + event logic | Firmware | 17:00 – 18:30 | **DONE** 15:23 | Live T/RH/lux/prox/tilt on LCD + alarms + buttons + unit tests |
+| M5 | Audio: ES8388 probe → cry loop | Firmware + Server | 18:30 – 19:30 | **DONE** 16:25 | Cry clip → backend CRY event → device local alarm (board mic **or** laptop-mic node) |
+| M6 | Android app | App | 17:30 – 20:30 (interleaved) | **DONE** 16:25 | Dashboard, notification, history, ack, stale, errors on a real phone |
 | M7 | Integration, resilience, metrics | All | 20:00 – 21:30 | TODO | All tasks running together; Wi-Fi drop/recover works; metrics logged |
 | M8 | Test campaign + evidence | All | 21:30 – 22:30 | TODO | Every row of PRD §5.6 has saved evidence |
 | M9 | Docs, demo video, tag, submit | Docs | 22:30 – 23:30 | TODO | README/report/ML doc/results pushed; `v1.0-submission` tagged; video recorded |
@@ -116,12 +116,13 @@ The brief requires this before anything else.
 
 ## M5 — Audio capture → cry loop (H7 – H9.5) · Firmware + Server
 
-- [ ] Mic driver per the Day-0 decision (MAX9814→ADC+TIM+DMA, INMP441→I2S, or ES8388→I2S3), 16 kHz mono 16-bit, DMA half/full ISR → task notification (ISR priority ≥ 5)
-- [ ] Ring buffer (1 s) in SRAM. Energy gate with adaptive noise floor. Overrun counter
-- [ ] Send the gated 1 s window as MQTT chunks (`win_id/idx/n`). The backend reassembles, infers, then deletes the audio
-- [ ] Backend applies 2-of-3 confirmation → `CRY` event → DB + WS push + `cmd.cry_state` to the device
-- [ ] Device local cry alarm (LCD/LED/buzzer). Offline fallback shows "loud sound (unclassified)"
-- [ ] Measure: window capture time, upload time, inference time, end-to-end latency
+- [x] Mic driver: **onboard ES8388** (no external mic needed). I2S3 full-duplex (master TX feeds the clocks via circular TX DMA, I2S3ext RX DMA1_Stream2), **8 kHz** mono 16-bit (= the model's 0–4 kHz band), PGA +24 dB plus +12 dB digital gain. DMA half/full ISR (prio 6) → task notification. Measured ISR→task latency **max 431 µs**, 0 overruns
+- [x] Two 1 s window buffers (ping-pong with AudioTxTask). Fixed energy gate (−50 dBFS) + 3-window hold. Overrun/drop counters in telemetry + health log. (Adaptive noise floor not done: with the room fan the floor is always above the gate. Decision log.)
+- [x] 1 s window → 16 × 1 KB `BMA1` chunks on `babymon/spark01/audio` (QoS0, ~25 ms per window). Backend reassembles, infers, deletes the audio
+- [x] Backend 2-of-3 confirmation → `CRY` event → DB + WS push + cmd to the device
+- [x] Device local cry alarm (LCD/LED/buzzer), cleared by ACK from the board or the app
+- [ ] Offline fallback "loud sound (unclassified)" → moved to M7
+- [x] Measured: capture 1 s, upload ~25 ms, inference ~6 ms, sound onset → alert median ~3 s (2-of-3 needs 2 s of audio). Three live runs + v3 in-room calibration: `docs/results/m5_live_audio.md`
 
 **Evidence:** log of one complete trial with timestamps at each hop.
 **Commit:** `feat: audio acquisition, energy gate, backend cry inference loop`
@@ -130,14 +131,14 @@ The brief requires this before anything else.
 
 ## M6 — Android app (H5 – H10, parallel) · App
 
-- [ ] Project: Kotlin + Jetpack Compose, OkHttp/Retrofit, ViewModel + StateFlow
-- [ ] Dashboard: T/RH/lux, cry state, device online/fault, RSSI, "Last update", **STALE** badge (>30 s)
-- [ ] Foreground service holding the WebSocket → notification channels: **Cry alert** (high), Environment/Device (default)
-- [ ] History: chronological list, type filter, search
-- [ ] Event detail + **Acknowledge** (also as a notification action)
-- [ ] Settings: server URL, token, thresholds (read-only), connection test
-- [ ] Error banner + retry/backoff. Nothing on the main thread. About screen with the disclaimer
-- [ ] Build an APK and install it on the phone. Verify with the simulator first, then the real device
+- [x] Project: Kotlin + Jetpack Compose, OkHttp, StateFlow (`android/`, Gradle 8.10.2 CLI + wrapper, no Android Studio)
+- [x] Dashboard: T/RH/lux/tilt/prox, cry state + probability, online/offline, RSSI, "Last update", **STALE** badge (>30 s)
+- [x] Foreground service holding the WebSocket (backoff 1→30 s, 15 s poll fallback) → channels **Cry alert** (high), Environment/Device
+- [x] History: events + readings, category filter, server-side search
+- [x] Event detail + **Acknowledge** (dialog, dashboard, and notification action)
+- [x] Settings: server URL, token, thresholds (read-only), connection test
+- [x] Error banner ("Can't reach server — showing data from hh:mm" / token wrong) + backoff. Network off the main thread. About + disclaimer
+- [x] APK built and installed on the phone (Android 10, sideloaded over the LAN since there is no data cable); verified live with the real device
 
 **Evidence:** screenshots of each screen + notification; APK in the release.
 **Commit:** `feat(app): dashboard, alerts, history, ack, settings, stale/error states`
@@ -203,6 +204,10 @@ The brief requires this before anything else.
 
 | When | Decision | Why |
 |---|---|---|
+| 16:20 | Ship the v3 cry model (in-room calibration) at threshold 0.539: live recall 10/10, 3/10 false alarms on hard look-alikes | A missed cry costs more than a dismissable false alarm. v2 missed 5/10 live cries |
+| 16:05 | Android app sideloaded over the LAN (no data cable, Android 10 has no wireless adb). Token typed by the user, never served over HTTP | Keeps the API token off unauthenticated pages |
+| 15:55 | Audio at 8 kHz, fixed −50 dBFS gate + 3-window hold, +12 dB digital gain; no adaptive noise floor | 8 kHz = the model's band. The room fan keeps any adaptive floor above the gate anyway |
+| 15:35 | Onboard ES8388 mic used; laptop-mic fallback not needed | I2S3 capture works (left channel), so no extra hardware is needed |
 | H0 | Inference on the backend (bounded 1 s windows, energy-gated, deleted after inference) | 128 KB DMA SRAM shared with lwIP/LCD/audio. Faster, reproducible training/serving |
 | H0 | Custom board manifest instead of `black_f407zg` | The brief forbids assuming an unrelated board profile |
 | H0 | Mosquitto + FastAPI + SQLite in Docker Compose | Docker already installed. One command to reproduce |
@@ -211,7 +216,7 @@ The brief requires this before anything else.
 | 13:55 | Mobile: Android SDK command-line tools + Gradle (no Android Studio IDE) | Saves ~1 GB of downloads. Still a standard Gradle project that opens in Android Studio |
 | 13:55 | All work on one laptop, with Claude coding and Renato operating the hardware | Team decision |
 | 14:25 | HAL timebase on TIM6, FreeRTOS heap in CCM, hard-float via pre-script | Kernel owns SysTick. Keeps DMA-capable SRAM free. The CM4F port needs the FPU ABI |
-| 15:40 | Device is the source of truth for sensor alarms (telemetry `rules:1`); backend only does cry + liveness for the real device | Works offline, drives the local buzzer, no duplicate alerts |
+| 15:20 | Device is the source of truth for sensor alarms (telemetry `rules:1`); backend only does cry + liveness for the real device | Works offline, drives the local buzzer, no duplicate alerts |
 | 15:05 | Cry features band-limited to 4 kHz; YAMNet dropped for NumPy features | donateacry/FSDD are 8 kHz, so without it the model would learn bandwidth instead of crying |
 | 14:47 | Wi-Fi go/no-go: **GO**. RW007 SPI port + lwIP + MQTT working on the real board | Plan B (serial bridge) not needed |
 | 14:40 | Broker on host port **1884**, API on **8088** | 1883 is used by another project's container (`rg-mosquitto`). 8000 is held by Windows HTTP.sys |
@@ -220,9 +225,11 @@ The brief requires this before anything else.
 
 | Time | Milestone | Note |
 |---|---|---|
+| 16:25 | M6 DONE | Kotlin/Compose app built with the Gradle CLI and installed on the phone: dashboard, STALE, history/search, ack (also from the notification), settings, foreground WebSocket service |
+| 16:25 | M5 DONE | Onboard ES8388 mic → I2S3 DMA (ISR→task ≤ 431 µs) → MQTT → v3 model. Live held-out test: 10/10 cries, 3/10 false alarms, median 2.7 s |
 | 13:45 | — | Brief analysed. Board detected (ST-LINK V2-1, COM3). PRD + milestones created |
-| 15:45 | M4 DONE | All onboard sensors + LCD + buzzer(PB0) + keys verified on hardware; 14 Unity tests; device events reach the API |
-| 15:20 | M3 DONE | v2 model: episode F1 0.907, noise-robust (augmentation); v1 kept as baseline |
+| 15:23 | M4 DONE | All onboard sensors + LCD + buzzer(PB0) + keys verified on hardware; 14 Unity tests; device events reach the API |
+| 15:10 | M3 DONE | v2 model: episode F1 0.907, noise-robust (augmentation); v1 kept as baseline |
 | 14:47 | M1 DONE | RW007 fw 2.1.0, MAC fc:58:4a:a6:e4:4a, -53 dBm. DHCP + SNTP + MQTT (auth) online |
 | 14:50 | M2 DONE | Mosquitto (auth+ACL) + FastAPI/SQLite/WS + alert engine; 15/15 pytest pass; `/api/latest` shows the real device online |
 | 14:25 | M0 DONE | Clean build (16 KB flash), flash OK, 168 MHz HSE, COM3 log, 2 FreeRTOS tasks, LED verified |

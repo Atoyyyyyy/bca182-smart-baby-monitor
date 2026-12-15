@@ -38,4 +38,5 @@ void app_start(void)
     event_task_start();
     sensor_task_start();
     ui_task_start();
+    audio_task_start();
 }

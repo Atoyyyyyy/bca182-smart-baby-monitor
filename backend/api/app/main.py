@@ -71,6 +71,12 @@ def events(type: Optional[str] = None, q: Optional[str] = None, since_ms: int = 
     return svc.db.events(svc.device, type, q, since_ms, limit)
 
 
+@app.get("/api/inferences", dependencies=[Depends(require_token)])
+def inferences(since_ms: int = 0, limit: int = Query(200, le=2000)):
+    """Per-window cry probabilities (no audio is stored, only these scores)."""
+    return svc.db.inferences(svc.device, since_ms, limit)
+
+
 @app.post("/api/events/{event_id}/ack", dependencies=[Depends(require_token)])
 def ack(event_id: int, body: AckBody):
     ev = svc.ack(event_id, by=body.by)
