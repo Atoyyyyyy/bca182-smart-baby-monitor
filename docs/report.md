@@ -113,6 +113,25 @@ already owns: the laptop (backend host and loudspeaker for the licensed test cli
 The I2S3 pins were chosen from the STM32F407 alternate-function table and the vendor BSP's CubeMX file:
 PC10–PC12 belong to SDIO and PA4 to the DAC header, so I2S3 uses PB3/PA15/PB5/PB4/PC7.
 
+### 5.1 Board manifest
+
+PlatformIO has no RT-Spark board, and we did not borrow a Nucleo or Discovery profile. The custom manifest
+`firmware/boards/rt_spark_f407zg.json` (selected by `board = rt_spark_f407zg` in `platformio.ini`) describes
+the real board:
+
+| Field | Value | Checked against |
+|---|---|---|
+| MCU / core | `stm32f407zgt6`, Cortex-M4F | chip marking (photo §9.7) |
+| Clock | `f_cpu` 168 MHz, `HSE_VALUE` 8 MHz | 8 MHz crystal on the board; PLL M=8, N=336, P=2 in `src/main.c` (falls back to HSI if the crystal fails); boot log reports `SYSCLK=168000000 Hz source=HSE 8MHz` |
+| Memory | 1 MB flash, 128 KB main RAM; the extra 64 KB CCM holds the FreeRTOS heap (`ucHeap` in section `.ccmram`) | RM0090; boot log `heap=57344 B in CCM` |
+| Upload / debug | `stlink` over the onboard ST-LINK (USB-DBG), OpenOCD target `stm32f4x` | every flash: `** Verified OK **` |
+| Frameworks | `stm32cube`, `cmsis` (no Arduino) | `framework = stm32cube` |
+
+The linker script is the STM32F407ZG default from the pinned framework, which already defines the `.ccmram`
+section. The HAL configuration header (`include/stm32f4xx_hal_conf.h`, enabled with
+`board_build.stm32cube.custom_config_header`), FreeRTOS 10.3.1 (`lib/FreeRTOS`) and lwIP (`lib/lwip`) are in the
+repository. The build therefore depends only on the pinned platform `ststm32@20.0.0`.
+
 ## 6. Firmware design
 
 ### 6.1 FreeRTOS integration
