@@ -49,12 +49,16 @@ class Service:
         self.cry: Dict[str, Any] = {"state": "unknown", "prob": None, "ts_ms": None, "event_id": None}
         self.stats = {"windows": 0, "inference_ms_last": None, "audio_dropped": 0}
         self._lock = threading.Lock()
-        self.m = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="babymon-backend")
+        # Persistent session (clean_session=False): while the backend is disconnected, the broker keeps its
+        # subscriptions and queues QoS 1 messages (device events, status) for it, also across a broker restart
+        # (mosquitto persistence). Without it, a device that reconnects first and flushes its offline event
+        # queue loses those events (seen in the M7 broker-outage test). QoS 0 audio/telemetry is never queued.
+        self.m = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="babymon-backend", clean_session=False)
         self.m.username_pw_set("backend", os.getenv("MQTT_BACKEND_PASSWORD", ""))
         self.m.on_connect = self._on_connect
         self.m.on_disconnect = self._on_disconnect
         self.m.on_message = self._on_message
-        self.m.reconnect_delay_set(1, 10)
+        self.m.reconnect_delay_set(1, 4)
 
     # ------------------------------------------------------------------ lifecycle
     def start(self, loop: asyncio.AbstractEventLoop) -> None:

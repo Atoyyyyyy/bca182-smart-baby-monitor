@@ -31,6 +31,12 @@ static int wr(uint8_t r, uint8_t v) { return sw_i2c_write_reg(&g_i2c_sbus, ES838
 int es8388_init_adc(uint8_t input_sel, uint8_t pga_gain)
 {
     int e = 0;
+    /* Soft reset first. An MCU reset (watchdog, flashing, NRST) does not power-cycle the codec, and without this
+     * the ES8388 came back from an IWDG reset with the ADC at ~-8 dBFS of noise (L rms 16937 vs ~760 cold). */
+    e |= wr(R_CONTROL1, 0x80);      /* SCPReset: control-port registers to defaults */
+    vTaskDelay(pdMS_TO_TICKS(2));
+    e |= wr(R_CONTROL1, 0x00);
+    vTaskDelay(pdMS_TO_TICKS(2));
     e |= wr(R_DACCTRL3, 0x04);      /* DAC muted */
     e |= wr(R_CONTROL2, 0x50);
     e |= wr(R_CHIPPOWER, 0x00);
