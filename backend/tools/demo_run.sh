@@ -8,7 +8,8 @@ ROOT=$(cd .. && pwd)
 CRY1=$(cygpath -w "$ROOT/ml/data/esc50/audio/5-198411-A-20.wav")
 CRY2=$(cygpath -w "$ROOT/ml/data/esc50/audio/5-198411-B-20.wav")
 CRY3=$(cygpath -w "$ROOT/ml/data/esc50/audio/5-151085-A-20.wav")
-say()  { echo "$(date +%T)  $*"; powershell -NoProfile -Command "Add-Type -AssemblyName System.Speech; \$s=New-Object System.Speech.Synthesis.SpeechSynthesizer; \$s.Rate=0; \$s.Speak('$*')"; }
+say()  { local t; t=$(printf '%s' "$*" | sed "s/'/''/g")   # double ' for the PowerShell single-quoted string
+         echo "$(date +%T)  $*"; powershell -NoProfile -Command "Add-Type -AssemblyName System.Speech; \$s=New-Object System.Speech.Synthesis.SpeechSynthesizer; \$s.Rate=0; \$s.Speak('$t')"; }
 play() { echo "$(date +%T)  [playing $(basename "$1")]"; powershell -NoProfile -Command "(New-Object Media.SoundPlayer '$1').PlaySync()"; }
 wait_s() { sleep "$1"; }
 
