@@ -466,4 +466,4 @@ All development ran on one laptop; each member presents one subsystem and its in
   - librosa example recordings (per-file CC BY / CC BY-NC / public domain, listed in `ml_eval_music.md`).
 - **Libraries:** scikit-learn, NumPy, SciPy, FastAPI, paho-mqtt, Eclipse Mosquitto, OkHttp, Jetpack Compose.
 - **AI assistance:** code and documents were developed with Claude (Anthropic) as a coding assistant, under the
-  team's direction and review. Commits carry a `Co-Authored-By` trailer.
+  team's direction and review.
