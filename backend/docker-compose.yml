@@ -1,0 +1,33 @@
+# Smart Baby Monitor backend: MQTT broker + API/inference/alert service.
+# Usage:  cp .env.example .env  (edit)  ->  bash tools/make_passwd.sh  ->  docker compose up -d --build
+name: babymon
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    restart: unless-stopped
+    ports:
+      - "1884:1883"     # host 1884 (1883 is used by another project on this laptop)
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    env_file: .env
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      DB_PATH: /data/babymon.sqlite3
+      MODEL_PATH: /models/cry_model.joblib
+    ports:
+      - "8088:8000"     # host 8088 (8000 is held by Windows HTTP.sys)
+    volumes:
+      - ./data:/data
+      - ../ml/models:/models:ro
+      - ./api/app:/srv/app
+      - ./api/tests:/srv/tests
+      - ./tools:/srv/tools

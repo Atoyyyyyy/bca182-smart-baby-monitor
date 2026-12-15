@@ -1,0 +1,29 @@
+[     0.785] rw007  ready after reset: 665 ms
+[     0.001] boot   babymon-rtspark 0.2.0-m1 (Dec 15 2026 14:47:01)
+[     0.007] boot   SYSCLK=168000000 Hz source=HSE 8MHz, FreeRTOS V10.3.1, heap=57344 B in CCM
+[     0.015] boot   starting scheduler
+[     0.789] rw007  ready after reset: 670 ms
+[     0.995] wifi   CMD_INIT -> 0
+[     0.998] wifi   SET_MODE(STA) -> 0
+[     1.003] wifi   rw007 sn: rw007c745bb22fc584aa6e44a
+[     1.008] wifi   rw007 fw: RW007_2.1.0-a7a0d089-57
+[     1.014] wifi   mac fc:58:4a:a6:e4:4a
+[     1.017] net    state INIT -> JOINING
+[     2.019] health uptime=2s period=2000ms heap_free=45904 heap_min=45904 hwm(blink)=131 hwm(health)=275 net=JOINING rssi=0 pub=0
+[     3.369] wifi   scan r=0 done=1 target FOUND
+[     3.374] wifi   JOIN 'Raemon!' accepted=0, waiting for association...
+[     4.019] health uptime=4s period=2000ms heap_free=45904 heap_min=45904 hwm(blink)=131 hwm(health)=134 net=JOINING rssi=0 pub=0
+[     5.727] wifi   event: CONNECT
+[     5.731] wifi   associated with 'Raemon!' in 2350 ms
+[     5.737] net    state JOINING -> DHCP
+[     5.778] net    DHCP ip=192.168.1.14 gw=192.168.1.1
+[     5.783] net    state DHCP -> MQTT
+[     6.019] health uptime=6s period=2000ms heap_free=45904 heap_min=45904 hwm(blink)=131 hwm(health)=134 net=MQTT rssi=0 pub=0
+[     7.362] net    SNTP time set: epoch=1797317366
+[     7.826] mqtt   connected to 192.168.1.6:1884
+[     7.831] net    state MQTT -> ONLINE
+[     8.019] health uptime=8s period=2000ms heap_free=45904 heap_min=45904 hwm(blink)=131 hwm(health)=134 net=ONLINE rssi=0 pub=1
+[    10.019] health uptime=10s period=2000ms heap_free=45904 heap_min=45904 hwm(blink)=131 hwm(health)=134 net=ONLINE rssi=0 pub=1
+[    12.019] health uptime=12s period=2000ms heap_free=45904 heap_min=45904 hwm(blink)=131 hwm(health)=134 net=ONLINE rssi=0 pub=1
+[    14.019] health uptime=14s period=2000ms heap_free=45904 heap_min=45904 hwm(blink)=131 hwm(health)=134 net=ONLINE rssi=0 pub=2
+[     3.347] wifi   scan: Raemon!                  ch= 1 rssi= -52 sec=0x00400004

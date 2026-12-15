@@ -1,0 +1,19 @@
+{
+  "name": "lwip",
+  "version": "2.1.2",
+  "description": "lwIP 2.1.2 TCP/IP stack (BSD-3-Clause), subset copied unmodified from STM32CubeF4 1.28.3 Middlewares/Third_Party/LwIP: core, IPv4, ethernet, MQTT client, SNTP. Configured by include/lwipopts.h and include/arch/cc.h (NO_SYS=1, single owner task).",
+  "license": "BSD-3-Clause",
+  "frameworks": "stm32cube",
+  "platforms": "ststm32",
+  "build": {
+    "includeDir": "src/include",
+    "srcDir": "src",
+    "srcFilter": [
+      "+<core/*.c>",
+      "+<core/ipv4/*.c>",
+      "+<netif/ethernet.c>",
+      "+<apps/mqtt/mqtt.c>",
+      "+<apps/sntp/sntp.c>"
+    ]
+  }
+}

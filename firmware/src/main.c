@@ -8,6 +8,7 @@
 #include "board_pins.h"
 #include "app_config.h"
 #include "log.h"
+#include "net.h"
 
 /* FreeRTOS heap in 64 KB CCM RAM (CPU-only, not DMA-reachable) to keep main SRAM for
  * DMA buffers, Wi-Fi/lwIP and audio. configAPPLICATION_ALLOCATED_HEAP = 1. */
@@ -103,11 +104,13 @@ static void HealthTask(void *arg)
     for (;;) {
         vTaskDelayUntil(&last, pdMS_TO_TICKS(HEALTH_PERIOD_MS));
         TickType_t now = xTaskGetTickCount();
-        LOGI("health", "uptime=%lus period=%lums heap_free=%u heap_min=%u hwm(blink)=%lu hwm(health)=%lu",
+        const net_status_t *ns = net_get_status();
+        LOGI("health", "uptime=%lus period=%lums heap_free=%u heap_min=%u hwm(blink)=%lu hwm(health)=%lu net=%s rssi=%ld pub=%lu",
              (unsigned long)(now / configTICK_RATE_HZ), (unsigned long)(now - prev),
              (unsigned)xPortGetFreeHeapSize(), (unsigned)xPortGetMinimumEverFreeHeapSize(),
              (unsigned long)uxTaskGetStackHighWaterMark(s_blink_task),
-             (unsigned long)uxTaskGetStackHighWaterMark(NULL));
+             (unsigned long)uxTaskGetStackHighWaterMark(NULL),
+             net_state_name(ns->state), (long)ns->rssi, (unsigned long)ns->publishes);
         prev = now;
     }
 }
@@ -126,6 +129,7 @@ int main(void)
 
     if (xTaskCreate(BlinkTask, "blink", STACK_BLINK, NULL, PRIO_BLINK, &s_blink_task) != pdPASS) Error_Handler();
     if (xTaskCreate(HealthTask, "health", STACK_HEALTH, NULL, PRIO_HEALTH, &s_health_task) != pdPASS) Error_Handler();
+    net_start();
 
     LOGI("boot", "starting scheduler");
     vTaskStartScheduler();

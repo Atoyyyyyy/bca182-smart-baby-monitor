@@ -10,8 +10,8 @@ Status key: `TODO` · `DOING` · `DONE` · `CUT` · `BLOCKED`
 | # | Milestone | Track | Timebox | Status | Done when |
 |---|---|---|---|---|---|
 | M0 | Bring-up gate | Firmware | 13:50 – 14:30 | **DONE** 14:25 | Build + flash + COM3 log + LED blink from a FreeRTOS task |
-| M1 | Wi-Fi spike (RW007 + lwIP + MQTT) | Firmware | 14:30 – **17:00 hard stop** | TODO | Board gets DHCP on "Raemon!" and publishes to Mosquitto, **or** Plan B chosen |
-| M2 | Backend skeleton + simulator | Server | 14:30 – 16:30 (interleaved) | TODO | Simulator → MQTT → DB → REST/WS works with auth |
+| M1 | Wi-Fi spike (RW007 + lwIP + MQTT) | Firmware | 14:30 – **17:00 hard stop** | **DONE** 15:47 | Board gets DHCP on "Raemon!" and publishes to Mosquitto, **or** Plan B chosen |
+| M2 | Backend skeleton + simulator | Server | 14:30 – 16:30 (interleaved) | **DONE** 15:55 | Simulator → MQTT → DB → REST/WS works with auth |
 | M3 | Cry classifier + evaluation | ML | 15:30 – 18:00 (training in background) | TODO | Model trained; 20+20 unseen test report generated |
 | M4 | Sensors + local UI + event logic | Firmware | 17:00 – 18:30 | TODO | Live T/RH/lux/prox/tilt on LCD + alarms + buttons + unit tests |
 | M5 | Audio: ES8388 probe → cry loop | Firmware + Server | 18:30 – 19:30 | TODO | Cry clip → backend CRY event → device local alarm (board mic **or** laptop-mic node) |
@@ -56,27 +56,27 @@ The brief requires this before anything else.
 
 ## M1 — Wi-Fi spike (H1.5 – H4.5, hard stop) · Firmware · **critical path**
 
-- [ ] SPI2 HAL driver (PB13/PC2/PC3) + RW007 control pins (CS PF10, INT/BUSY PG11, RST PG15) + reset/boot-mode sequence
-- [ ] Port the RW007 SPI host protocol (attribute the Apache-2.0 RT-Thread `rw007` package), replacing `rt_*` APIs with HAL + FreeRTOS
-- [ ] lwIP from the Cube package with FreeRTOS `sys_arch`, netif bound to RW007 frames, DHCP
-- [ ] Join the hotspot (credentials in gitignored `secrets.h`), `ping`/TCP connect to the laptop
-- [ ] lwIP MQTT client: connect with username/password, publish `status=online` (LWT `offline`)
-- [ ] **Go/no-go at H4.5:** DHCP + MQTT publish working → continue. Otherwise switch to **Plan B** (USART1 JSON → `serial_bridge.py` → MQTT), log the decision below, and come back to Plan A only after M7
+- [x] SPI2 (PB13/PC2/PC3, mode 0, 10.5 MHz) + RW007 control pins (CS PF10, INT/BUSY PG11 on EXTI15_10 prio 6, RST PG15) + boot-strap/reset sequence
+- [x] RW007 SPI host protocol ported (Apache-2.0 RT-Thread `rw007`, attributed) to HAL + FreeRTOS: event group, queues, mutex; `wifi_xfer` task prio 4
+- [x] lwIP 2.1.2 (NO_SYS=1, owned by `net` task prio 3) + netif on RW007 Ethernet frames + DHCP + SNTP
+- [x] Joined "Raemon!" (scan -> JOIN -> CONNECT event in ~2.3 s), DHCP 192.168.1.14, SNTP synced
+- [x] lwIP MQTT client: user/pass auth, LWT `offline` (retained), `status=online`, heartbeat every 5 s, subscribes `cmd`
+- [x] Go/no-go: **GO**. Plan A works, so Plan B isn't needed
 
-**Evidence:** serial log showing IP + MQTT CONNACK; `mosquitto_sub` output.
+**Evidence:** `docs/results/m1/serial_wifi_mqtt_log.txt`, `docs/results/m1/broker_side_mosquitto_sub.txt` (status online + heartbeats with `spi_err: 0`).
 **Commit:** `feat(fw): RW007 SPI wifi + lwIP + MQTT connect`
 
 ---
 
 ## M2 — Backend skeleton + simulator (H1.5 – H4, parallel) · Server
 
-- [ ] `backend/docker-compose.yml`: Mosquitto (no anonymous access, password file, ACL) + FastAPI app. `.env.example`
-- [ ] SQLite schema: `readings`, `events`, `device_status`, `acks`
-- [ ] MQTT ingest worker (telemetry, events, status/LWT)
-- [ ] REST with Bearer token: `/api/latest`, `/api/readings`, `/api/events` (filter + search), `POST /api/events/{id}/ack`, `/api/settings`, `/api/health`. `WS /ws` live push
-- [ ] Alert engine: hysteresis, debounce, cooldown, device-offline detection (LWT + 30 s silence)
-- [ ] `backend/tools/simulate_device.py`: fake telemetry + cry/env/fault events
-- [ ] pytest for alert rules + API auth
+- [x] `backend/docker-compose.yml`: Mosquitto (no anonymous access, password file, ACL) + FastAPI app. `.env.example`
+- [x] SQLite schema: `readings`, `events`, `device_status`, `acks`
+- [x] MQTT ingest worker (telemetry, events, status/LWT)
+- [x] REST with Bearer token: `/api/latest`, `/api/readings`, `/api/events` (filter + search), `POST /api/events/{id}/ack`, `/api/settings`, `/api/health`. `WS /ws` live push
+- [x] Alert engine: hysteresis, debounce, cooldown, device-offline detection (LWT + 30 s silence)
+- [x] `backend/tools/simulate_device.py`: fake telemetry + cry/env/fault events
+- [x] pytest for alert rules + API auth (15 tests). Found and fixed a bug: pre-ack windows were confirming a new cry episode
 
 **Evidence:** pytest output; `curl` of the endpoints; DB rows from the simulator.
 **Commit:** `feat(backend): mqtt ingest, sqlite, REST/WS API, alert engine, simulator`
@@ -211,11 +211,14 @@ The brief requires this before anything else.
 | 13:55 | Mobile: Android SDK command-line tools + Gradle (no Android Studio IDE) | Saves ~1 GB of downloads. Still a standard Gradle project that opens in Android Studio |
 | 13:55 | All work on one laptop, with Claude coding and Renato operating the hardware | Team decision |
 | 14:25 | HAL timebase on TIM6, FreeRTOS heap in CCM, hard-float via pre-script | Kernel owns SysTick. Keeps DMA-capable SRAM free. The CM4F port needs the FPU ABI |
-| | Wi-Fi go/no-go (17:00): _TBD_ | |
+| 15:47 | Wi-Fi go/no-go: **GO**. RW007 SPI port + lwIP + MQTT working on the real board | Plan B (serial bridge) not needed |
+| 15:30 | Broker on host port **1884**, API on **8088** | 1883 is used by another project's container (`rg-mosquitto`). 8000 is held by Windows HTTP.sys |
 
 ## Progress log
 
 | Time | Milestone | Note |
 |---|---|---|
 | 13:45 | — | Brief analysed. Board detected (ST-LINK V2-1, COM3). PRD + milestones created |
+| 15:47 | M1 DONE | RW007 fw 2.1.0, MAC fc:58:4a:a6:e4:4a, -53 dBm. DHCP + SNTP + MQTT (auth) online |
+| 15:55 | M2 DONE | Mosquitto (auth+ACL) + FastAPI/SQLite/WS + alert engine; 15/15 pytest pass; `/api/latest` shows the real device online |
 | 14:25 | M0 DONE | Clean build (16 KB flash), flash OK, 168 MHz HSE, COM3 log, 2 FreeRTOS tasks, LED verified |

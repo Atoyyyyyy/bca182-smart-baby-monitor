@@ -1,0 +1,13 @@
+# Backend service: full access to the baby-monitor namespace
+user backend
+topic readwrite babymon/#
+
+# RT-Spark device: publish only under its own prefix, read its command topic
+user spark01
+topic write babymon/spark01/#
+topic read babymon/spark01/cmd
+
+# Laptop microphone audio node (fallback audio source): audio windows only
+user audionode
+topic write babymon/spark01/audio
+topic write babymon/spark01/audio_meta
