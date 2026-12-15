@@ -3,7 +3,7 @@
 /* All tunables in one place (FW-7). Thresholds are mirrored in docs/PRD.md section 5. */
 
 #define FW_NAME     "babymon-rtspark"
-#define FW_VERSION  "0.6.0-m7"
+#define FW_VERSION  "1.0.0"
 
 /* Backend broker TCP port on the laptop (host side of docker compose mapping 1884->1883) */
 #define MQTT_BROKER_PORT  1884

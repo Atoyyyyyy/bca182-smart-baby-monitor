@@ -79,6 +79,66 @@ The `pio` CLI isn't on PATH by default on Windows. Use the PlatformIO terminal i
 ```
 The status LED (one red/green bi-colour LED, active-low) cycles red → green → yellow → off from `BlinkTask`.
 
+## Backend: broker, API, inference (Docker)
+
+```bash
+cd backend
+cp .env.example .env                 # set every password and a long random API_TOKEN (gitignored)
+bash tools/make_passwd.sh            # builds mosquitto/config/passwd from .env (gitignored)
+docker compose up -d --build         # Mosquitto on host port 1884, API on 8088
+curl localhost:8088/api/health
+```
+
+- **Device credentials:** `firmware/include/secrets.h` needs the Wi-Fi SSID/password, the laptop's LAN IP and
+  `MQTT_PASSWORD` equal to `MQTT_DEVICE_PASSWORD`.
+- **Without the board:** `python backend/tools/simulate_device.py` publishes fake telemetry and events.
+- **Backend tests:** `docker compose run --rm --no-deps api python -m pytest -q /srv/tests` (16 tests). See
+  `docs/results/m8/pytest_output.txt` for the exact command with the test volume.
+- **Ports:** 1884 and 8088 are used because 1883 and 8000 were taken on our laptop.
+
+## Cry classifier (ML)
+
+```bash
+bash ml/fetch_data.sh                                              # ESC-50, donateacry, FSDD, music (gitignored)
+cd backend
+docker compose --profile ml run --rm trainer sh -c "pip install -q soundfile==0.12.1 && python /ml/music_testset.py"
+docker compose --profile ml run --rm trainer python /ml/train.py   # ~2.5 min, writes ml/models + docs/results
+docker compose restart api                                         # the API loads the model at start-up
+```
+
+- **Outputs:** `train.py` is seeded and deterministic. It writes `docs/results/ml_eval.md` (data, split, CV,
+  threshold, confusion matrices, failures, iteration history v1→v4) and `ml_metrics.json`.
+- **Music test:** `ml_eval_music.md` covers the test-only music clips.
+- **Live test:** `backend/tools/live_audio_test.py` plays held-out clips through the laptop speaker into the
+  board's microphone and reads the alerts back from the API (`m5_live_audio.md`, `m8_live_audio.md`).
+
+## Android app
+
+A standard Gradle project in `android/` (Kotlin + Jetpack Compose). It opens in **Android Studio** as is; we
+built it with the Gradle wrapper and the SDK command-line tools.
+
+```bash
+cd android
+export JAVA_HOME=<JDK 17>  ANDROID_HOME=<Android SDK with platform 35, build-tools 35.0.0>
+./gradlew assembleDebug             # -> app/build/outputs/apk/debug/app-debug.apk
+```
+
+- **Setup:** install the APK (the GitHub release has a build), then open **Settings**, enter the server URL
+  (`http://<laptop-ip>:8088`) and the API token from `backend/.env`, and tap **Test**.
+- **Notifications:** the app keeps a foreground service with a WebSocket for alerts. Allow notifications when
+  asked.
+
+## Results and documents
+
+| Document | Content |
+|---|---|
+| [`docs/report.md`](docs/report.md) | Project report: architecture, component inventory, BOM, pin map, task design, ML, results, limitations, privacy |
+| [`docs/results/ml_eval.md`](docs/results/ml_eval.md) | ML evaluation (offline held-out test, music, board recordings, iteration history) |
+| [`docs/results/m8_live_audio.md`](docs/results/m8_live_audio.md) | 20 + 20 held-out clips over the air through the board microphone |
+| [`docs/results/rtos_metrics.md`](docs/results/rtos_metrics.md) | 10-min soak, task table, watchdog test, broker-outage test, memory map |
+| `docs/results/e2e_latency.csv` | Cry sound → backend → phone notification latency per trial |
+| `docs/results/m*/` | Raw serial logs and test outputs per milestone |
+
 ## Git workflow
 
 | Branch | Purpose |

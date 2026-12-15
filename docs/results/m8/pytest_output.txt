@@ -1,0 +1,32 @@
+$ docker compose run --rm --no-deps -v <repo>/backend/api/tests:/srv/tests ... api python -m pytest -v /srv/tests
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /srv
+plugins: anyio-4.16.0
+collecting ... collected 16 items
+
+tests/test_alerts.py::test_single_positive_window_does_not_alert PASSED  [  6%]
+tests/test_alerts.py::test_two_of_three_positive_windows_alert_once PASSED [ 12%]
+tests/test_alerts.py::test_positives_too_far_apart_do_not_confirm PASSED [ 18%]
+tests/test_alerts.py::test_cooldown_suppresses_repeat_until_ack PASSED   [ 25%]
+tests/test_alerts.py::test_cooldown_expires PASSED                       [ 31%]
+tests/test_alerts.py::test_below_threshold_never_alerts PASSED           [ 37%]
+tests/test_alerts.py::test_temperature_hysteresis_no_flapping PASSED     [ 43%]
+tests/test_alerts.py::test_environment_reminder_after_repeat_interval PASSED [ 50%]
+tests/test_alerts.py::test_missing_values_are_ignored PASSED             [ 56%]
+tests/test_alerts.py::test_offline_then_online PASSED                    [ 62%]
+tests/test_alerts.py::test_reassembly_out_of_order_and_privacy PASSED    [ 68%]
+tests/test_alerts.py::test_reassembly_rejects_garbage PASSED             [ 75%]
+tests/test_alerts.py::test_cry_positives_must_be_within_last_n_windows PASSED [ 81%]
+tests/test_api.py::test_auth_required PASSED                             [ 87%]
+tests/test_api.py::test_telemetry_to_history_and_ack PASSED              [ 93%]
+tests/test_api.py::test_websocket_rejects_bad_token PASSED               [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.11/site-packages/starlette/testclient.py:40
+  /usr/local/lib/python3.11/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 16 passed, 1 warning in 5.82s =========================

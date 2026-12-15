@@ -1,0 +1,75 @@
+$ pio check -e rt_spark   (cppcheck: warning, style, performance, portability; FreeRTOS kernel excluded)
+Checking rt_spark > cppcheck (platform: ststm32@20.0.0; board: rt_spark_f407zg; framework: stm32cube)
+--------------------------------------------------------------------------------
+lib\lwip\src\apps\mqtt\mqtt.c:213: [low:style] Parameter 'rb' can be declared as pointer to const [constParameterPointer]
+lib\lwip\src\apps\mqtt\mqtt.c:839: [low:style] Parameter 'p' can be declared as pointer to const [constParameterPointer]
+lib\lwip\src\apps\mqtt\mqtt.c:1456: [low:style] Parameter 'client' can be declared as pointer to const [constParameterPointer]
+lib\lwip\src\core\def.c:130: [low:style] The scope of the variable 'c2' can be reduced. [variableScope]
+lib\lwip\src\core\def.c:165: [low:style] The scope of the variable 'c2' can be reduced. [variableScope]
+lib\lwip\src\core\inet_chksum.c:195: [low:style] The scope of the variable 'tmp' can be reduced. [variableScope]
+lib\lwip\src\core\inet_chksum.c:404: [low:style] The scope of the variable 'chklen' can be reduced. [variableScope]
+lib\lwip\src\core\ipv4\dhcp.c:501: [low:style] Variable 'dhcp' can be declared as pointer to const [constVariablePointer]
+lib\lwip\src\core\ipv4\dhcp.c:1473: [low:style] Parameter 'netif' can be declared as pointer to const [constParameterPointer]
+lib\lwip\src\core\ipv4\dhcp.c:1983: [low:style] Variable 'dhcp' can be declared as pointer to const [constVariablePointer]
+lib\lwip\src\core\ipv4\etharp.c:320: [low:style] Condition 'state>=ETHARP_STATE_STABLE' is always true [knownConditionTrueFalse]
+lib\lwip\src\core\ipv4\etharp.c:942: [medium:warning] Either the condition '(ipaddr)==((void*)0)' is redundant or there is possible null pointer dereference: ipaddr. [nullPointerRedundantCheck]
+lib\lwip\src\core\ipv4\etharp.c:559: [low:style] Parameter 'netif' can be declared as pointer to const [constParameterPointer]
+lib\lwip\src\core\ipv4\etharp.c:935: [low:style] Variable 'srcaddr' can be declared as pointer to const [constVariablePointer]
+lib\lwip\src\core\ipv4\ip4_addr.c:148: [low:style] The scope of the variable 'base' can be reduced. [variableScope]
+lib\lwip\src\core\ipv4\ip4_addr.c:291: [low:style] The scope of the variable 'i' can be reduced. [variableScope]
+lib\lwip\src\core\ipv4\ip4_frag.c:232: [low:style] The scope of the variable 'oldest' can be reduced. [variableScope]
+lib\lwip\src\core\ipv4\ip4_frag.c:232: [low:style] The scope of the variable 'oldest_prev' can be reduced. [variableScope]
+lib\lwip\src\core\netif.c:1678: [low:style] The scope of the variable 'netif' can be reduced. [variableScope]
+lib\lwip\src\core\netif.c:465: [low:style] Redundant pointer operation on 'new_addr' - it's already a variable. [redundantPointerOp]
+lib\lwip\src\core\netif.c:1639: [low:style] Variable 'netif' can be declared as pointer to const [constVariablePointer]
+lib\lwip\src\core\netif.c:465: [high:error] Uninitialized variable: new_addr [legacyUninitvar]
+lib\lwip\src\core\pbuf.c:1207: [low:style] Condition 'buf->tot_len<len' is always false [knownConditionTrueFalse]
+lib\lwip\src\core\pbuf.c:1199: [low:style] The scope of the variable 'buf_copy_len' can be reduced. [variableScope]
+lib\lwip\src\core\pbuf.c:1478: [low:style] The scope of the variable 'i' can be reduced. [variableScope]
+lib\lwip\src\core\pbuf.c:1178: [low:style] Parameter 'in' can be declared as pointer to const [constParameterPointer]
+lib\lwip\src\core\pbuf.c:1306: [low:style] Parameter 'p' can be declared as pointer to const [constParameterPointer]
+lib\lwip\src\core\tcp.c:1717: [low:style] Condition 'mprio==0' is always true [knownConditionTrueFalse]
+lib\lwip\src\core\tcp.c:251: [low:style] Parameter 'lpcb' can be declared as pointer to const [constParameterPointer]
+lib\lwip\src\core\tcp.c:2238: [low:style] Parameter 'outif' can be declared as pointer to const [constParameterPointer]
+lib\lwip\src\core\tcp.c:2360: [low:style] Parameter 'pcb' can be declared as pointer to const [constParameterPointer]
+lib\lwip\src\core\tcp_in.c:1053: [low:style] The scope of the variable 'old_seg' can be reduced. [variableScope]
+lib\lwip\src\core\tcp_in.c:1091: [low:style] The scope of the variable 'next' can be reduced. [variableScope]
+lib\lwip\src\core\tcp_in.c:1092: [low:style] The scope of the variable 'clen' can be reduced. [variableScope]
+lib\lwip\src\core\tcp_out.c:1822: [low:style] The scope of the variable 'tcphdr' can be reduced. [variableScope]
+lib\lwip\src\core\tcp_out.c:166: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\tcp_out.c:449: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\tcp_out.c:485: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\tcp_out.c:873: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\tcp_out.c:1073: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\tcp_out.c:1564: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\tcp_out.c:1909: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\tcp_out.c:1991: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\tcp_out.c:2033: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\tcp_out.c:2082: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\tcp_out.c:2125: [low:style] Clarify calculation precedence for '&' and '?'. [clarifyCalculation]
+lib\lwip\src\core\timeouts.c:317: [low:style] Parameter 'arg' can be declared as pointer to const [constParameterPointer]
+src\app\event_task.c:157: [low:style] The scope of the variable 'extra' can be reduced. [variableScope]
+src\app\event_task.c:81: [low:style] Variable 'e' can be declared as pointer to const [constVariablePointer]
+src\drivers\lcd_st7789.c:98: [low:style] Redundant initialization for 'id'. The initialized value is overwritten before it is read. [redundantInitialization]
+src\hal_msp.c:11: [low:style] Parameter 'huart' can be declared as pointer to const [constParameterPointer]
+src\hal_timebase_tim6.c:39: [low:style] Parameter 'htim' can be declared as pointer to const [constParameterPointer]
+src\main.c:171: [low:style] Parameter 'name' can be declared as pointer to const [constParameterPointer]
+src\net\net_task.c:160: [low:style] Parameter 'p' can be declared as pointer to const. However it seems that 'netif_linkoutput' is a callback function, if 'p' is declared with const you might also need to cast function pointer(s). [constParameterCallback]
+========================= [PASSED] Took 14.21 seconds =========================
+
+Component                HIGH    MEDIUM    LOW
+----------------------  ------  --------  -----
+lib\lwip\src\apps\mqtt    0        0        3
+lib\lwip\src\core         1        0       32
+lib\lwip\src\core\ipv4    0        1       10
+src                       0        0        3
+src\app                   0        0        2
+src\drivers               0        0        1
+src\net                   0        0        1
+
+Total                     1        1       52
+
+Environment    Tool      Status    Duration
+-------------  --------  --------  ------------
+rt_spark       cppcheck  PASSED    00:00:14.206
+========================= 1 succeeded in 00:00:14.206 =========================

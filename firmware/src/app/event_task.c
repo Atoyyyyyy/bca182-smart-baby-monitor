@@ -127,7 +127,7 @@ static void cond_event(const el_change_t *c, const sensor_data_t *s)
     char name[24], detail[96], a[12], extra[48];
     const char *n = el_cond_name(c->cond);
     size_t i = 0;
-    for (; n[i] && i < sizeof name - 1; i++) name[i] = (char)((n[i] >= 'a' && n[i] <= 'z') ? n[i] - 32 : n[i]);
+    for (; i < sizeof name - 1 && n[i]; i++) name[i] = (char)((n[i] >= 'a' && n[i] <= 'z') ? n[i] - 32 : n[i]);
     name[i] = 0;
     const el_thresholds_t *t = &s_el.th;
     switch (c->cond) {

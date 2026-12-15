@@ -87,8 +87,9 @@ def path_of(row):
 rows = [r for r in csv.DictReader(open(os.path.join(ROOT, "docs", "results", "ml_dataset_split.csv"))) if r["split"] == a.split]
 rng = random.Random(a.seed)
 cry = [r for r in rows if r["label"] == "1"]
-dac = rng.sample([r for r in cry if r["source"] == "donateacry"], a.n_cry - a.n_cry // 2)
-esc = rng.sample([r for r in cry if r["source"] == "esc50"], a.n_cry // 2)
+esc_pool = [r for r in cry if r["source"] == "esc50"]           # ESC-50 fold 5 has only 8 cry clips
+esc = rng.sample(esc_pool, min(len(esc_pool), a.n_cry // 2))
+dac = rng.sample([r for r in cry if r["source"] == "donateacry"], a.n_cry - len(esc))
 neg_pool = [r for r in rows if r["label"] == "0" and r["source"] in ("esc50", "fsdd")]
 hard = ["laughing", "dog", "cat", "adult_speech", "rooster", "door_wood_knock", "clapping", "keyboard_typing",
         "coughing", "footsteps", "vacuum_cleaner", "crow", "sneezing", "rain", "hen", "siren", "breathing", "snoring",
@@ -165,7 +166,7 @@ rec = tp / len(cr) if cr else 0.0
 f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
 L = ["# Live hardware audio test (onboard microphone, end to end)\n",
      f"_Run {time.strftime('%Y-%m-%d %H:%M')} with `backend/tools/live_audio_test.py` (seed {a.seed})._\n",
-     "**Setup:** held-out test clips (never used in training) were played through the laptop speaker about 20-30 cm "
+     "**Setup:** held-out test clips (never used in training) were played through the laptop speaker 10-15 cm "
      "from the RT-Spark. Capture path: ES8388 onboard mic (8 kHz, +24 dB PGA), then I2S3 DMA, AudioTask, "
      "1 s windows over RW007 Wi-Fi as MQTT `babymon/spark01/audio`, then backend reassembly, features, "
      "HistGradientBoosting, and the 2-of-3 AlertEngine. A CRY alert was acknowledged through the API after each "

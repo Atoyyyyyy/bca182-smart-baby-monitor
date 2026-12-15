@@ -17,7 +17,7 @@ Status key: `TODO` · `DOING` · `DONE` · `CUT` · `BLOCKED`
 | M5 | Audio: ES8388 probe → cry loop | Firmware + Server | 18:30 – 19:30 | **DONE** 16:25 | Cry clip → backend CRY event → device local alarm (board mic **or** laptop-mic node) |
 | M6 | Android app | App | 17:30 – 20:30 (interleaved) | **DONE** 16:25 | Dashboard, notification, history, ack, stale, errors on a real phone |
 | M7 | Integration, resilience, metrics | All | 20:00 – 21:30 | **DONE** 18:43 | All tasks running together; Wi-Fi drop/recover works; metrics logged |
-| M8 | Test campaign + evidence | All | 21:30 – 22:30 | TODO | Every row of PRD §5.6 has saved evidence |
+| M8 | Test campaign + evidence | All | 21:30 – 22:30 | **DONE** 19:40 | Every row of PRD §5.6 has saved evidence |
 | M9 | Docs, demo video, tag, submit | Docs | 22:30 – 23:30 | TODO | README/report/ML doc/results pushed; `v1.0-submission` tagged; video recorded |
 
 ---
@@ -164,14 +164,14 @@ The brief requires this before anything else.
 
 ## M8 — Test campaign + evidence (H12 – H14) · All
 
-- [ ] **ML:** 20 + 20 unseen clips evaluated offline and over the air through the real mic → confusion matrix, P/R/F1, FPs, failures
-- [ ] **E2E:** 10 triggered trials → `e2e_latency.csv` (capture ts, backend ts, phone ts, delivered Y/N) + median/max
-- [ ] **Sensing:** timestamped readings under controlled changes; comparison with a reference thermometer/hygrometer if available
-- [ ] **RTOS:** periods, heap, stack margins, scheduling evidence
-- [ ] **Resilience:** hotspot off 60 s during an alarm → fault state + local alarm → reconnect → queued events delivered
-- [ ] **UI/controls:** history, stale indication, ack (app ↔ device), reset/restart, normal/alert/fault states
-- [ ] **Unit tests:** `pio test -e native` + backend `pytest` outputs saved
-- [ ] **Static analysis:** `pio check` report + notes on fixes/false positives
+- [x] **ML:** offline held-out test (98/107 cries, 8/193 + 8/31 music false alarms) and **20 + 20 over the air: 20/20 cries, 6/20 false alarms** (`m8_live_audio.md`)
+- [x] **E2E:** 20 trials → `e2e_latency.csv`: 20/20 delivered, sound → phone median 2.75 s, max 7.74 s
+- [x] **Sensing:** controlled changes (breath, cover, flashlight, tilt) → `m8_sensing.md`. No reference thermometer available (stated)
+- [x] **RTOS:** `rtos_metrics.md` (soak, task table, memory map)
+- [x] **Resilience:** broker off 60 s → offline alert on phone, LOUD_SOUND queued on the board, delivered after reconnect (`rtos_metrics.md` §3). Watchdog reset test
+- [x] **UI/controls:** photos/screenshots of normal, cry alarm, offline/stale (`docs/media/`, report §9.7); ack app ↔ board verified
+- [x] **Unit tests:** 14/14 Unity (`m8/unity_native_tests.txt`), 16/16 pytest (`m8/pytest_output.txt`)
+- [x] **Static analysis:** `m8/pio_check.txt`: own code 0 high/medium; 1 real finding fixed (fw 1.0.0)
 
 **Commit:** `test: evidence for ML, e2e latency, resilience, RTOS metrics`
 
@@ -232,6 +232,7 @@ The brief requires this before anything else.
 
 | Time | Milestone | Note |
 |---|---|---|
+| 19:40 | M8 DONE | 20+20 over the air (20/20, 6/20 FP), 20 e2e trials (median 2.75 s to phone), sensing, photos, tests, static analysis. Firmware 1.0.0 flashed |
 | 18:43 | M7 DONE | IWDG + check-ins, broker outage with offline LOUD_SOUND delivered, 10-min soak clean, v4 model (music), adaptive gate. 3 bugs found by the tests and fixed |
 | 16:25 | M6 DONE | Kotlin/Compose app built with the Gradle CLI and installed on the phone: dashboard, STALE, history/search, ack (also from the notification), settings, foreground WebSocket service |
 | 16:25 | M5 DONE | Onboard ES8388 mic → I2S3 DMA (ISR→task ≤ 431 µs) → MQTT → v3 model. Live held-out test: 10/10 cries, 3/10 false alarms, median 2.7 s |

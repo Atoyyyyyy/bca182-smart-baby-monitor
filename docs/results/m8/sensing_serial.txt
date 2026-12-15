@@ -1,0 +1,75 @@
+[  1750.046] health up=1750s heap=32432 min=32432 net=ONLINE rssi=-52 pub=7407 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=10 sent=10 pending=0 dropped=0 qdrop=0
+[  1750.063] health audio ch=0 fault=0 windows=1705 sent=419 quiet=1284 dropped=2 overruns=0 level=-44dBFS peak=680 isr->task max=219us tx=25ms clipped=89 floor=-52dBFS gate=-46dBFS
+[  1750.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1750.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1760.047] health up=1760s heap=32432 min=32432 net=ONLINE rssi=-52 pub=7443 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=10 sent=10 pending=0 dropped=0 qdrop=0
+[  1760.063] health audio ch=0 fault=0 windows=1715 sent=421 quiet=1292 dropped=2 overruns=0 level=-49dBFS peak=356 isr->task max=219us tx=26ms clipped=89 floor=-52dBFS gate=-46dBFS
+[  1760.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1760.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1770.046] health up=1770s heap=32432 min=32432 net=ONLINE rssi=-52 pub=7447 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=10 sent=10 pending=0 dropped=0 qdrop=0
+[  1770.063] health audio ch=0 fault=0 windows=1725 sent=421 quiet=1302 dropped=2 overruns=0 level=-48dBFS peak=1352 isr->task max=219us tx=26ms clipped=89 floor=-52dBFS gate=-46dBFS
+[  1770.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 wifi_xfer=443 audio_tx=241 Tmr Svc=211
+[  1770.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1780.046] health up=1780s heap=32432 min=32432 net=ONLINE rssi=-47 pub=7451 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=10 sent=10 pending=0 dropped=0 qdrop=0
+[  1780.063] health audio ch=0 fault=0 windows=1734 sent=421 quiet=1311 dropped=2 overruns=0 level=-49dBFS peak=988 isr->task max=219us tx=26ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1780.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1780.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1790.046] health up=1790s heap=32432 min=32432 net=ONLINE rssi=-47 pub=7455 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=10 sent=10 pending=0 dropped=0 qdrop=0
+[  1790.063] health audio ch=0 fault=0 windows=1744 sent=421 quiet=1321 dropped=2 overruns=0 level=-51dBFS peak=280 isr->task max=219us tx=26ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1790.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 wifi_xfer=443 audio_tx=241 Tmr Svc=211
+[  1790.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1800.047] health up=1800s heap=32432 min=32432 net=ONLINE rssi=-47 pub=7459 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=10 sent=10 pending=0 dropped=0 qdrop=0
+[  1800.063] health audio ch=0 fault=0 windows=1754 sent=421 quiet=1331 dropped=2 overruns=0 level=-51dBFS peak=280 isr->task max=219us tx=26ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1800.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1800.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1810.046] health up=1810s heap=32432 min=32432 net=ONLINE rssi=-49 pub=7463 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=10 sent=10 pending=0 dropped=0 qdrop=0
+[  1810.063] health audio ch=0 fault=0 windows=1764 sent=421 quiet=1341 dropped=2 overruns=0 level=-51dBFS peak=272 isr->task max=219us tx=26ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1810.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 wifi_xfer=443 audio_tx=241 Tmr Svc=211
+[  1810.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1816.349] event  #11 DEVICE_TILTED [alert] Monitor tilted 32.6 deg (limit 30) (queued 1)
+[  1820.046] health up=1820s heap=32432 min=32432 net=ONLINE rssi=-49 pub=7516 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=11 sent=11 pending=0 dropped=0 qdrop=0
+[  1820.063] health audio ch=0 fault=0 windows=1773 sent=424 quiet=1347 dropped=2 overruns=0 level=-20dBFS peak=6924 isr->task max=219us tx=37ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1820.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1820.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1821.349] event  #12 DEVICE_TILTED [info] cleared: Monitor tilted 21.3 deg (limit 30) (queued 1)
+[  1824.309] event  #13 ack [info] Alarm acknowledged on device (queued 1)
+[  1824.315] ui     key 0 pressed -> ACK
+[  1830.046] health up=1830s heap=32432 min=32432 net=ONLINE rssi=-49 pub=7650 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=13 sent=13 pending=0 dropped=0 qdrop=0
+[  1830.063] health audio ch=0 fault=0 windows=1783 sent=432 quiet=1349 dropped=2 overruns=0 level=-51dBFS peak=288 isr->task max=219us tx=25ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1830.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1830.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1840.046] health up=1840s heap=32432 min=32432 net=ONLINE rssi=-47 pub=7718 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=13 sent=13 pending=0 dropped=0 qdrop=0
+[  1840.063] health audio ch=0 fault=0 windows=1793 sent=436 quiet=1355 dropped=2 overruns=0 level=-43dBFS peak=1048 isr->task max=219us tx=69ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1840.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1840.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1840.676] event  backend: CRY event_id=175 p=0.77
+[  1843.709] event  #14 ack [info] Alarm acknowledged on device (queued 1)
+[  1843.715] ui     key 0 pressed -> ACK
+[  1850.046] health up=1850s heap=32432 min=32432 net=ONLINE rssi=-47 pub=7819 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=14 sent=14 pending=0 dropped=0 qdrop=0
+[  1850.063] health audio ch=0 fault=0 windows=1803 sent=442 quiet=1359 dropped=2 overruns=0 level=-51dBFS peak=268 isr->task max=219us tx=26ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1850.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1850.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1860.046] health up=1860s heap=32432 min=32432 net=ONLINE rssi=-47 pub=7823 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=14 sent=14 pending=0 dropped=0 qdrop=0
+[  1860.063] health audio ch=0 fault=0 windows=1813 sent=442 quiet=1369 dropped=2 overruns=0 level=-51dBFS peak=328 isr->task max=219us tx=26ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1860.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 wifi_xfer=443 audio_tx=241 Tmr Svc=211
+[  1860.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1870.046] health up=1870s heap=32432 min=32432 net=ONLINE rssi=-51 pub=7827 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=14 sent=14 pending=0 dropped=0 qdrop=0
+[  1870.063] health audio ch=0 fault=0 windows=1822 sent=442 quiet=1378 dropped=2 overruns=0 level=-51dBFS peak=260 isr->task max=219us tx=26ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1870.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1870.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1880.046] health up=1880s heap=32432 min=32432 net=ONLINE rssi=-51 pub=7831 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=14 sent=14 pending=0 dropped=0 qdrop=0
+[  1880.063] health audio ch=0 fault=0 windows=1832 sent=442 quiet=1388 dropped=2 overruns=0 level=-51dBFS peak=304 isr->task max=219us tx=26ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1880.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 wifi_xfer=443 audio_tx=241 Tmr Svc=211
+[  1880.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1890.047] health up=1890s heap=32432 min=32432 net=ONLINE rssi=-51 pub=7835 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=14 sent=14 pending=0 dropped=0 qdrop=0
+[  1890.063] health audio ch=0 fault=0 windows=1842 sent=442 quiet=1398 dropped=2 overruns=0 level=-49dBFS peak=348 isr->task max=219us tx=26ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1890.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1890.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1900.047] health up=1900s heap=32432 min=32432 net=ONLINE rssi=-46 pub=7839 fail=0 | sensor period=100000us jitter_max=12878us err=0 | ev queued=14 sent=14 pending=0 dropped=0 qdrop=0
+[  1900.063] health audio ch=0 fault=0 windows=1852 sent=442 quiet=1408 dropped=2 overruns=0 level=-51dBFS peak=300 isr->task max=219us tx=26ms clipped=89 floor=-51dBFS gate=-45dBFS
+[  1900.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 wifi_xfer=443 audio_tx=241 Tmr Svc=211
+[  1900.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
+[  1910.046] health up=1910s heap=32432 min=32432 net=ONLINE rssi=-46 pub=7843 fail=0 | sensor period=100005us jitter_max=12878us err=0 | ev queued=14 sent=14 pending=0 dropped=0 qdrop=0
+[  1910.063] health audio ch=0 fault=0 windows=1861 sent=442 quiet=1417 dropped=2 overruns=0 level=-51dBFS peak=300 isr->task max=219us tx=26ms clipped=89 floor=-52dBFS gate=-46dBFS
+[  1910.080] health stack HWM (words free): health=201 IDLE=107 ui=399 sensor=267 eventmgr=461 audio=168 net=688 Tmr Svc=211 wifi_xfer=443 audio_tx=241
+[  1910.093] health wdog worst check-in gap ms: sensor=112 eventmgr=118 ui=65 net=3735 audio=32
