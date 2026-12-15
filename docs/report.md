@@ -2,7 +2,7 @@
 
 BCA182 Embedded Systems Programming, Project 1. MSU-IIT, Department of Computer Applications.
 **Team:** Renato G. Beroy, Sherie Grace L. Lupoz, Mary Grace V. Soronio. **Date:** 2026-12-15.
-**Repository:** private GitHub repo `bca182-smart-baby-monitor`, final version tagged **`v1.0-submission`**.
+**Repository:** https://github.com/Atoyyyyyy/bca182-smart-baby-monitor, final version tagged **`v1.0-submission`**.
 
 > **Educational prototype only.** It is not a medical or safety-certified monitor and does not replace adult
 > supervision. It does not detect breathing, infant movement or medical conditions. All tests use a desk

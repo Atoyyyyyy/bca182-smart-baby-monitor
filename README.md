@@ -13,6 +13,7 @@ An IoT baby-monitor prototype:
 
 | Doc | Purpose |
 |---|---|
+| [`docs/BCA182_Project1_Laboratory_Report.docx`](docs/BCA182_Project1_Laboratory_Report.docx) ([PDF](docs/BCA182_Project1_Laboratory_Report.pdf)) | **Laboratory report** submitted to the course (Word and PDF) |
 | [`docs/report.md`](docs/report.md) | **Project report** (architecture, inventory, BOM, pins, tasks, ML, results, limitations) |
 | [`docs/PRD.md`](docs/PRD.md) | Requirements, architecture, verified board pin map, decisions |
 | [`docs/MILESTONES.md`](docs/MILESTONES.md) | Milestones and progress tracker |
