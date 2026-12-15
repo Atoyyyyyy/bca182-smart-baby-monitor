@@ -13,9 +13,20 @@ An IoT baby-monitor prototype:
 
 | Doc | Purpose |
 |---|---|
+| [`docs/report.md`](docs/report.md) | **Project report** (architecture, inventory, BOM, pins, tasks, ML, results, limitations) |
 | [`docs/PRD.md`](docs/PRD.md) | Requirements, architecture, verified board pin map, decisions |
 | [`docs/MILESTONES.md`](docs/MILESTONES.md) | Milestones and progress tracker |
 | `docs/results/` | Test evidence (logs, metrics, ML evaluation) |
+
+**Results at a glance** (details and raw logs in `docs/results/`):
+
+- **Cry detection over the air:** 20 + 20 held-out clips played into the board's own microphone gave 20/20
+  cries alerted and 6/20 false alarms. Offline held-out test: 98/107 cries, 8/193 false alarms.
+- **Cry sound → phone notification:** median 2.75 s, worst 7.7 s, 20/20 delivered.
+- **Firmware soak (10 min):** 0 audio DMA overruns, 0 failed MQTT publishes, 0 resets, stack margin ≥ 41 %,
+  DMA ISR → task ≤ 22 µs.
+- **Recovery:** watchdog reset after a deliberately hung task. During a 60 s broker outage, loud-sound events
+  are queued on the board and delivered after reconnect.
 
 ## Repository layout
 
@@ -141,14 +152,23 @@ export JAVA_HOME=<JDK 17>  ANDROID_HOME=<Android SDK with platform 35, build-too
 
 ## Git workflow
 
-| Branch | Purpose |
+| Branch / tag | Purpose |
 |---|---|
-| `main` | Stable, demo-ready states only. The submission is tagged `v1.0-submission` |
-| `dev` | Integration branch. Each milestone merges here, then into `main` |
-| `feature/*` | Optional short-lived branches for risky work, e.g. `feature/rw007-wifi` |
+| `main` | Stable states only: the M0 bring-up gate, then the final merge of `dev` |
+| `dev` | Integration branch. One commit per milestone (M0 … M9), each with its evidence in `docs/results/` |
+| **`v1.0-submission`** | Tag on `main` marking the submitted version (firmware 1.0.0, model v4, app 1.0). The GitHub release of the same name has the APK |
 
-Commits follow `type(scope): summary`, e.g. `feat(fw): …`, `test: …`, `docs: …`.
-Secrets (`secrets.h`, `.env`, password files), build output (`.pio/`, `build/`) and datasets are gitignored.
+How to read the history: `git log --oneline dev`. Each commit says which milestone it closes and what was
+measured. Bugs found by the tests are separate `fix:` commits that describe the failure and the fix.
+Commits follow `type(scope): summary` (`feat`, `fix`, `test`, `docs`). No feature branches were needed: all
+work happened on one laptop in one day, and risky changes were checked on the board before each commit.
+Secrets (`secrets.h`, `.env`, password files), build output (`.pio/`, `build/`), datasets (`ml/data/`) and the
+course PDF are gitignored.
+
+## Demo
+
+The demo video is recorded by the team and submitted with the project. `backend/tools/demo_run.sh` is an optional
+spoken script (cues, cry clips, server off/on) for a one-person recording.
 
 ## Attribution
 - **FreeRTOS Kernel V10.3.1:** © Amazon.com, Inc., MIT License, via STM32CubeF4.

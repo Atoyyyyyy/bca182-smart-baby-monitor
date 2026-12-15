@@ -17,8 +17,8 @@ Status key: `TODO` · `DOING` · `DONE` · `CUT` · `BLOCKED`
 | M5 | Audio: ES8388 probe → cry loop | Firmware + Server | 18:30 – 19:30 | **DONE** 16:25 | Cry clip → backend CRY event → device local alarm (board mic **or** laptop-mic node) |
 | M6 | Android app | App | 17:30 – 20:30 (interleaved) | **DONE** 16:25 | Dashboard, notification, history, ack, stale, errors on a real phone |
 | M7 | Integration, resilience, metrics | All | 20:00 – 21:30 | **DONE** 18:43 | All tasks running together; Wi-Fi drop/recover works; metrics logged |
-| M8 | Test campaign + evidence | All | 21:30 – 22:30 | **DONE** 19:40 | Every row of PRD §5.6 has saved evidence |
-| M9 | Docs, demo video, tag, submit | Docs | 22:30 – 23:30 | TODO | README/report/ML doc/results pushed; `v1.0-submission` tagged; video recorded |
+| M8 | Test campaign + evidence | All | 21:30 – 22:30 | **DONE** 19:32 | Every row of PRD §5.6 has saved evidence |
+| M9 | Docs, demo video, tag, submit | Docs | 22:30 – 23:30 | **DONE** 19:45 (video: team) | README/report/ML doc/results pushed; `v1.0-submission` tagged; video recorded |
 
 ---
 
@@ -179,12 +179,12 @@ The brief requires this before anything else.
 
 ## M9 — Docs, demo video, tag, submit (H14 – H16) · Docs
 
-- [ ] README: overview, architecture, exact toolchain versions, setup/build/flash/monitor, backend/app run steps, secrets setup, repo layout, attribution list
-- [ ] Report (`docs/report.md` → PDF): objective, architecture, **component inventory** (used / not used + why), **external module BOM + justification**, pin/wiring diagram, task/communication design, data flow, results, limitations, safety/privacy
-- [ ] ML documentation: dataset provenance + licenses, approach, train/test protocol, confusion matrix, results, inference-location rationale with measured RAM/timing
-- [ ] Git: explain branches/commits in the README, merge `dev` → `main`, tag **`v1.0-submission`**, push
-- [ ] **Demo video** (≤ 5 min): live device, sensor changes, cry clip → phone notification, history, ack from app and button, Wi-Fi off/on recovery, fault state
-- [ ] Each team member rehearses explaining their subsystem + interfaces
+- [x] README: overview, results at a glance, exact toolchain versions, build/flash/monitor, backend/ML/app run steps, secrets setup, repo layout, git workflow, attribution
+- [x] Report `docs/report.md`: objective, architecture, **component inventory** (used / not used + why), **BOM (no external modules) + justification**, pin map, task/communication design, data flow, ML, results, limitations, safety/privacy/security, team ownership, attribution
+- [x] ML documentation: `ml_eval.md` (provenance + licences, split, CV, threshold, confusion matrices, failures, v1→v4), `ml_eval_music.md`, `m8_live_audio.md`, inference-location rationale with measured RAM/timing (report §7.4)
+- [x] Git: branches/commits explained in the README, `dev` merged into `main`, tag **`v1.0-submission`**, GitHub release with the APK
+- [ ] **Demo video** (≤ 5 min): recorded by the team (optional spoken script: `backend/tools/demo_run.sh`)
+- [ ] Each team member rehearses their subsystem: talking points in report §12
 
 ---
 
@@ -232,7 +232,8 @@ The brief requires this before anything else.
 
 | Time | Milestone | Note |
 |---|---|---|
-| 19:40 | M8 DONE | 20+20 over the air (20/20, 6/20 FP), 20 e2e trials (median 2.75 s to phone), sensing, photos, tests, static analysis. Firmware 1.0.0 flashed |
+| 19:45 | M9 DONE | Report, README, PRD contract pointer; dev merged into main, tagged `v1.0-submission`, release with APK. Demo video left to the team |
+| 19:32 | M8 DONE | 20+20 over the air (20/20, 6/20 FP), 20 e2e trials (median 2.75 s to phone), sensing, photos, tests, static analysis. Firmware 1.0.0 flashed |
 | 18:43 | M7 DONE | IWDG + check-ins, broker outage with offline LOUD_SOUND delivered, 10-min soak clean, v4 model (music), adaptive gate. 3 bugs found by the tests and fixed |
 | 16:25 | M6 DONE | Kotlin/Compose app built with the Gradle CLI and installed on the phone: dashboard, STALE, history/search, ack (also from the notification), settings, foreground WebSocket service |
 | 16:25 | M5 DONE | Onboard ES8388 mic → I2S3 DMA (ISR→task ≤ 431 µs) → MQTT → v3 model. Live held-out test: 10/10 cries, 3/10 false alarms, median 2.7 s |

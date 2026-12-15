@@ -111,6 +111,11 @@ classifies it, applies the confirmation rule, stores the event, pushes it to the
 
 ### MQTT topic contract (draft)
 
+> **Superseded.** The implemented contract (topic names, QoS, exact payload fields, the `BMA1` audio header and
+> the `cmd` messages) is in [`report.md` §8.1](report.md#81-backend-backend-docker-compose-up--d). Differences from this draft: events
+> use upper/lower-case type names as listed there, audio chunks carry 500 samples each at 8 kHz, and there is an
+> extra `heartbeat` topic.
+
 | Topic | Dir | Payload (JSON unless noted) |
 |---|---|---|
 | `babymon/{dev}/telemetry` | dev→srv | `{ts, t_c, rh, lux, prox, ax, ay, az, tilt_deg, moved, rssi, heap_free, uptime_s}` every 5 s |
