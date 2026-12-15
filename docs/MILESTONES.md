@@ -18,7 +18,7 @@ Status key: `TODO` · `DOING` · `DONE` · `CUT` · `BLOCKED`
 | M6 | Android app | App | 17:30 – 20:30 (interleaved) | **DONE** 16:25 | Dashboard, notification, history, ack, stale, errors on a real phone |
 | M7 | Integration, resilience, metrics | All | 20:00 – 21:30 | **DONE** 18:43 | All tasks running together; Wi-Fi drop/recover works; metrics logged |
 | M8 | Test campaign + evidence | All | 21:30 – 22:30 | **DONE** 19:32 | Every row of PRD §5.6 has saved evidence |
-| M9 | Docs, demo video, tag, submit | Docs | 22:30 – 23:30 | **DONE** 19:45 (video: team) | README/report/ML doc/results pushed; `v1.0-submission` tagged; video recorded |
+| M9 | Docs, demo video, tag, submit | Docs | 22:30 – 23:30 | **DONE** 19:36 (video: team) | README/report/ML doc/results pushed; `v1.0-submission` tagged; release with APK; demo video still to be recorded by the team |
 
 ---
 
@@ -232,7 +232,7 @@ The brief requires this before anything else.
 
 | Time | Milestone | Note |
 |---|---|---|
-| 19:45 | M9 DONE | Report, README, PRD contract pointer; dev merged into main, tagged `v1.0-submission`, release with APK. Demo video left to the team |
+| 19:36 | M9 DONE | Report, README, PRD contract pointer; dev merged into main, tagged `v1.0-submission`, release with APK. Demo video left to the team |
 | 19:32 | M8 DONE | 20+20 over the air (20/20, 6/20 FP), 20 e2e trials (median 2.75 s to phone), sensing, photos, tests, static analysis. Firmware 1.0.0 flashed |
 | 18:43 | M7 DONE | IWDG + check-ins, broker outage with offline LOUD_SOUND delivered, 10-min soak clean, v4 model (music), adaptive gate. 3 bugs found by the tests and fixed |
 | 16:25 | M6 DONE | Kotlin/Compose app built with the Gradle CLI and installed on the phone: dashboard, STALE, history/search, ack (also from the notification), settings, foreground WebSocket service |
